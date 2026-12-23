@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thailand open-data map gallery</title>
+<meta name="claude:search" content="A geoinformatics portfolio of 44 interactive maps of Thailand in two parts, physical and human: geology, landslides, climate, fire, floods, sea, population, land use, industry, transport, health and heritage. Dark page with a relief or satellite basemap switch, plus four satellite image studies of landslides, burn severity, flooding and urban heat.">
+<meta name="claude:search" content="A geoinformatics portfolio site with a gallery of interactive maps of Thailand built from open government and GISTDA satellite data. Visitors pan, zoom and switch layers on maps of active faults, landslides, sinkholes, burn scars, PM2.5, drought, river basins, wetlands, watershed classes, sea depth, marine animals, coral reefs, factories, waste dumps, dengue, village broadband, railways, heritage sites, regional earthquakes, typhoon tracks, forest fires, repeated floods and droughts, farm ponds, tide gauges, highland poverty, power plants, airports, land use, soil fertility and acidity, soil erosion, forest encroachment, villages in protected areas, disaster warning towers, coastal erosion remedies, rural bridges, road floods and crashes, relative wealth, Ramsar wetlands, abandoned temples, satellite fire hotspots, landslide scars, landslide safe points, station temperature records, reservoir storage, river levels, population density, the 1:250,000 geological map, caves, geoparks and naturally toxic soils and sediments. Dark cartographic look with red hazard accents, like a GIS story map or atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:dark;--bg:#0d1517;--panel:#152124;--line:#2b3d40;--ink:#eef3f1;--mute:#a9bcba;--red:#ff4b3e;--sea:#7fc8d8;--sand:#e9c46a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sea)}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px);background:rgba(13,21,23,.93);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav b{font-weight:800;margin-right:auto;letter-spacing:-.01em}
+nav a{color:var(--mute);text-decoration:none;padding:8px 0;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(36px,5.2vw,52px);line-height:1.04;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.08;margin:0 0 12px;font-weight:800;letter-spacing:-.015em}
+.sub{font-size:18px;margin:18px 0 8px;letter-spacing:0}
+h3{font-size:18px;margin:18px 0 8px;font-weight:700}
+p{margin:0 0 12px;max-width:66ch}
+.by{color:var(--mute);font-size:15px;margin-bottom:18px}.by b{color:var(--ink);font-size:18px}
+.base{display:inline-flex}.base button{font-size:14px;padding:4px 14px;min-height:36px}.base button:first-child{border-radius:18px 0 0 18px}.base button:last-child{border-radius:0 18px 18px 0;border-left:0}
+.map::after{content:"Relief: Terrain Tiles, Mapzen";position:absolute;right:0;bottom:0;z-index:1;padding:2px 8px;font-size:11px;line-height:1.4;color:#dfe9e6;background:rgba(8,18,20,.6);border-radius:6px 0 0 0;pointer-events:none}
+[data-base=sat] .map::after{content:"Sentinel-2 cloudless 2016 by EOX"}
+.lead{font-size:18px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,44px);align-items:stretch}
+.map{position:relative;background:#0a2a33;border-radius:10px;overflow:hidden;border:1px solid var(--line);height:clamp(380px,64vh,660px)}
+.map .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
+.figs{display:flex;flex-wrap:wrap;gap:16px 34px;margin:22px 0}
+.figs div{display:flex;flex-direction:column}
+.figs strong{font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800}
+.figs span{color:var(--mute);font-size:14px}
+.red{color:var(--red)}
+.chap{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-top:clamp(36px,5vw,72px);border-top:1px solid var(--line)}
+.chap h2{margin:0;font-size:clamp(32px,4.4vw,48px)}
+.chap p{color:var(--mute);margin:0}
+.card{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start;padding-block:clamp(26px,3.5vw,48px)}
+.card.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.card.flip .map{order:2}
+.card+.card{border-top:1px dashed var(--line)}
+.src{font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding-left:12px;margin-top:16px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.key i.dot{border-radius:50%}
+.ramp{height:10px;border-radius:3px;margin:12px 0 4px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:9px 16px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin:14px 0 4px}
+.bars div{flex:1;background:var(--red);border-radius:2px 2px 0 0;min-height:1px}
+.rows div{display:grid;grid-template-columns:10em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.rows em{display:block;height:10px;background:var(--sand);border-radius:2px}
+.rows span:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.data{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:2px;margin:26px 0;background:var(--line);border-radius:10px;overflow:hidden}
+.steps div{background:var(--bg);padding:18px}
+.steps strong{display:block;font-size:32px;line-height:1.1;font-weight:800}
+.steps b{display:block;margin:6px 0 2px}
+.steps span{color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px 40px}
+.cols ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.cols li{margin:4px 0}
+.slider{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.slider input{flex:1;accent-color:#ff7b4f}.slider b{font-variant-numeric:tabular-nums;min-width:3em}.slider[hidden]{display:none}
+.stripes{display:flex;height:46px;border-radius:6px;overflow:hidden;margin:6px 0 2px}.stripes i{flex:1}
+.part{padding-top:clamp(56px,8vw,110px)}.part>h2{font-size:clamp(48px,8vw,92px);line-height:1;margin:0 0 10px}.part>p{font-size:18px;color:var(--mute)}
+.toc{list-style:none;margin:22px 0 40px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.toc a{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none}
+.toc a:hover{border-color:var(--sea)}.toc span{color:var(--mute);font-size:14px}.toc em{font-style:normal;font-size:14px;color:var(--sand);margin-top:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.cols .chips li{border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:14px;color:var(--ink);margin:0}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.maplibregl-popup-content{background:var(--panel);color:var(--ink);font:14px/1.45 Archivo,sans-serif;border-radius:8px;padding:10px 12px}
+.maplibregl-popup-tip{border-top-color:var(--panel)!important;border-bottom-color:var(--panel)!important}
+.maplibregl-ctrl-group{background:var(--panel)}
+.maplibregl-ctrl-group button{min-height:0;border-radius:0;padding:0}
+.maplibregl-ctrl-group button span{filter:invert(1)}
+.maplibregl-ctrl-attrib{display:none}
+@media(max-width:860px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px 16px;padding-block:6px}nav b{display:none}nav a{flex:none}.base{order:-1;flex:none}.hero,.card,.card.flip{grid-template-columns:minmax(0,1fr)}.card.flip .map{order:0}.map{height:430px}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+  <b>Open Atlas Thailand</b>
+  <a href="#physical">Physical</a>
+  <a href="#human">Human</a>
+  <a href="#satellite">Satellite studies</a>
+  <a href="#data">Data &amp; methods</a>
+  <span class="base" id="basebtn" role="group" aria-label="Basemap"><button type="button" data-v="relief" aria-pressed="true">Relief</button><button type="button" data-v="sat" aria-pressed="false">Satellite</button></span>
+</nav>
+
+<header class="band" id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>Mapping Thailand from open data</h1>
+      <p class="by">Made by <b>Thanakrit Somrit</b><br>Student, Department of Geography and Geoinformatics, Faculty of Arts, Chulalongkorn University</p>
+      <p class="lead">A collection of spatial data on Thailand, brought together, analysed and visualised in 44 interactive maps. It covers the country’s physical and human geography, using open government data, satellite imagery and global datasets.</p>
+      <div class="figs">
+        <div><strong class="red">626</strong><span>active fault segments</span></div>
+        <div><strong>1,329</strong><span>subdistricts within 20 km of a fault</span></div>
+        <div><strong>17</strong><span>active fault zones</span></div>
+      </div>
+      <h2 class="sub">Active faults and earthquake intensity</h2>
+      <p>Most active faults run through the mountainous north and west. Line weight follows each segment's maximum credible earthquake (MCE). The red fills are mapped intensity zones on the Modified Mercalli scale. Click a fault to see its name.</p>
+      <div class="key"><span><i style="background:#3b2a2a"></i>I–III</span><span><i style="background:#5e2f2b"></i>IV</span><span><i style="background:#8a3328"></i>V</span><span><i style="background:#c23a2b"></i>VI</span><span><i style="background:#ff5a3c"></i>VII</span><span><i style="background:#ffd1c8;height:3px;vertical-align:4px"></i>Active fault</span></div>
+      <p class="src">Data: Department of Mineral Resources (active fault zones, earthquake hazard zones) via ArcGIS REST · Boundaries: Royal Thai Survey Department via HDX</p>
+    </div>
+    <div class="map" id="m-faults" data-map="faults"><div class="wait">Loading map…</div></div>
+  </div>
+</header>
+
+<section class="band" id="satellite">
+  <div class="wrap">
+    <h2>Four satellite studies</h2>
+    <p class="lead">Each one applies a published method to free imagery, then tests it against another layer in this atlas or data held back from the model.</p>
+    <ul class="toc">
+      <li><a href="#suscept"><b>Landslide susceptibility</b><span>Elevation and geology against 10,160 mapped scars, Uttaradit</span><em>AUC 0.94 locally, 0.69 elsewhere</em></a></li>
+      <li><a href="#severity"><b>Burn severity</b><span>Sentinel-2 before and after, against VIIRS hotspots, Chiang Mai</span><em>AUC 0.83</em></a></li>
+      <li><a href="#flood22"><b>Flood extent</b><span>Sentinel-1 radar against the ten-year flood record, Chao Phraya</span><em>Rank correlation 0.80</em></a></li>
+      <li><a href="#heat"><b>Urban heat</b><span>Landsat surface temperature against population, Bangkok</span><em>Rank correlation 0.79</em></a></li>
+    </ul>
+  </div>
+</section>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+
+<section class="part" id="physical">
+  <h2>Physical</h2>
+  <p>Rock, slope, air, fire, water and sea: the natural systems and the hazards they produce.</p>
+  <ul class="toc">
+    <li><a href="#geology-soils"><b>Geology &amp; soils</b><span>What the ground is made of</span><em>5 maps</em></a></li>
+    <li><a href="#quakes-slides"><b>Earthquakes &amp; landslides</b><span>How the ground moves</span><em>5 maps</em></a></li>
+    <li><a href="#climate-air"><b>Climate &amp; air</b><span>Warming, storms, haze and drought</span><em>3 maps</em></a></li>
+    <li><a href="#fire"><b>Fire</b><span>Where, when and how hard the land burns</span><em>4 maps</em></a></li>
+    <li><a href="#water"><b>Rivers &amp; floods</b><span>Basins, wetlands, reservoirs and flooding</span><em>6 maps</em></a></li>
+    <li><a href="#sea"><b>Sea &amp; coast</b><span>The seabed, marine life, tides and shoreline</span><em>4 maps</em></a></li>
+  </ul>
+</section>
+
+<div class="chap" id="geology-soils"><h2>Geology &amp; soils</h2><p>What the ground is made of</p></div>
+
+<section class="card" id="geology">
+  <div class="map" id="m-geology" data-map="geology"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="geh">Half a billion years under the rice fields</h2>
+    <p id="getxt"></p>
+    <div class="btns" id="gebtn">
+      <button aria-pressed="true" data-v="r">Rock age</button>
+      <button aria-pressed="false" data-v="c">Caves &amp; geoparks</button>
+    </div>
+    <div class="key" id="gekey"></div>
+    <h3 id="geh3"></h3>
+    <div class="rows" id="gerows"></div>
+    <p class="src">Data: Department of Mineral Resources, 1:250,000 rock units, cave survey and geopark boundaries, via the DMR GIS portal · Method: 94 map-unit symbols grouped into ten age and rock classes, dissolved and simplified; shares from the original polygon areas</p>
+  </div>
+</section>
+
+<section class="card flip" id="soil">
+  <div class="map" id="m-soil" data-map="soil"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Two thirds of the soil is poor</h2>
+    <p id="soiltxt">On the land the Land Development Department could classify, 66% of topsoil is rated low fertility, 30% medium and only 3% high. The northeast is poorest, with 87% low on its sandy soils. A third of the country is &ldquo;slope complex&rdquo;, hill land too steep to map soil by soil.</p>
+    <div class="btns" id="soilbtn">
+      <button aria-pressed="true" data-v="fer">Fertility</button>
+      <button aria-pressed="false" data-v="ph">Acidity (pH)</button>
+    </div>
+    <div class="key" id="soilkey"></div>
+    <h3 id="soilh">Share of land area</h3>
+    <div class="rows" id="soilrows"></div>
+    <p class="src">Data: Land Development Department, soil group maps, 1:25,000, 77 provinces · Method: topsoil fertility and pH range attributes sampled onto the same 2 km lattice; pH classed by the midpoint of each mapped range</p>
+  </div>
+</section>
+
+<section class="card" id="erosion">
+  <div class="map" id="m-erosion" data-map="erosion"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Where the hills wash away</h2>
+    <p>Three quarters of Thailand loses less than 2 tonnes of soil per rai a year. One tenth loses 5 tonnes or more, enough to strip a centimetre of topsoil in a few years. Loss is worst where fields climb steep slopes: in Loei, Nan and Chiang Rai a quarter to a third of the land erodes that fast.</p>
+    <div class="key" id="erkey"></div>
+    <h3>Share of land area by soil loss</h3>
+    <div class="rows" id="errows"></div>
+    <p class="src">Data: Land Development Department, soil erosion map 2563 BE (2020), 77 provinces, 5 soil-loss classes · Method: sampled onto the same 2 km lattice; adjacent cells merged into runs to keep the layer small</p>
+  </div>
+</section>
+
+<section class="card flip" id="toxic">
+  <div class="map" id="m-toxic" data-map="toxic"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Arsenic in the stream bed</h2>
+    <p id="txtxt"></p>
+    <div class="btns" id="txbtn">
+      <button aria-pressed="true" data-v="0">Arsenic</button>
+      <button aria-pressed="false" data-v="5">Lead</button>
+      <button aria-pressed="false" data-v="1">Cadmium</button>
+      <button aria-pressed="false" data-v="9">Any metal</button>
+    </div>
+    <div class="key" id="txkey"></div>
+    <h3 id="txh3"></h3>
+    <div class="rows" id="txrows"></div>
+    <p class="src">Data: Department of Mineral Resources, survey of areas at risk from naturally occurring toxic elements (stream-sediment and soil samples, 13 provinces), via the DMR GIS portal · Method: the department&#39;s own risk class per element; samples without any graded element left out</p>
+  </div>
+</section>
+
+<section class="card" id="sinkhole">
+  <div class="map" id="m-sinkhole" data-map="sinkhole"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Sinkholes cluster in the south and north</h2>
+    <p>Of 10,811 mapped sinkhole-susceptibility polygons, 3,987 are in the south and 3,869 in the north, more than 70% together. Another 3,056 are surveyed limestone hills. The map opens on the upper south; zoom out for the whole country.</p>
+    <div class="key"><span><i style="background:#6c757d"></i>Limestone hill</span><span><i style="background:#3d5a4a"></i>Very low</span><span><i style="background:#8a9a5b"></i>Low</span><span><i style="background:#e9c46a"></i>Moderate</span><span><i style="background:#f08a4b"></i>High</span><span><i style="background:#ff4b3e"></i>Very high</span></div>
+    <p class="src">Data: Department of Mineral Resources, sinkhole susceptibility · Method: 25 inconsistent class labels reclassified to 5 levels, dissolved and generalised</p>
+  </div>
+</section>
+
+<div class="chap" id="quakes-slides"><h2>Earthquakes &amp; landslides</h2><p>How the ground moves</p></div>
+
+<section class="card flip" id="events">
+  <div class="map" id="m-events" data-map="events"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>1,015 geohazard events since 1988</h2>
+    <p>Every landslide, sinkhole and felt earthquake recorded by the Department of Mineral Resources. Landslides dominate and cluster along the northern and southern ranges. Recorded events rise sharply from 2021.</p>
+    <div class="btns" id="evbtn">
+      <button aria-pressed="true" data-t="all">All</button>
+      <button aria-pressed="false" data-t="Landslide">Landslide 760</button>
+      <button aria-pressed="false" data-t="Sinkhole">Sinkhole 131</button>
+      <button aria-pressed="false" data-t="Earthquake">Earthquake 124</button>
+    </div>
+    <div class="key"><span><i class="dot" style="background:#ff4b3e"></i>Landslide</span><span><i class="dot" style="background:#e9c46a"></i>Sinkhole</span><span><i class="dot" style="background:#7fc8d8"></i>Earthquake</span></div>
+    <div class="bars" id="evbars" aria-label="Events per year"></div>
+    <div class="axis"><span>1988</span><span>events per year</span><span>2026</span></div>
+    <p class="src">Data: Department of Mineral Resources, geohazard events · Method: categorical point symbology, temporal histogram</p>
+  </div>
+</section>
+
+<section class="card" id="quakes">
+  <div class="map" id="m-quakes" data-map="quakes"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Shaken from next door</h2>
+    <p>Every earthquake of magnitude 4.5 or more that the USGS has catalogued around Thailand since 1905: 8,075 of them. The big ones line the plate boundary off Sumatra and the Andaman Islands and run up Myanmar&#39;s Sagaing Fault, source of the M7.7 earthquake of March 2025 that swayed Bangkok&#39;s towers. Only 27 epicentres fall inside Thailand; the largest, M6.1, hit Mae Lao in Chiang Rai in 2014.</p>
+    <div class="btns" id="qbtn">
+      <button aria-pressed="true" data-v="all">All M4.5+</button>
+      <button aria-pressed="false" data-v="m6">M6 and above</button>
+    </div>
+    <div class="ramp" style="background:linear-gradient(90deg,#ffe0b0,#ff7b4f 30%,#c23a2b 60%,#5e2f2b)"></div>
+    <div class="axis"><span>shallow</span><span>70 km</span><span>300+ km deep</span></div>
+    <h3>Earthquakes by magnitude</h3>
+    <div class="rows" id="qrows"></div>
+    <p class="src">Data: U.S. Geological Survey ComCat earthquake catalogue, 2°–25°N, 90°–110°E, 1905–2026 · Method: circle size by magnitude, colour by focal depth</p>
+  </div>
+</section>
+
+<section class="card flip" id="landslide">
+  <div class="map" id="m-landslide" data-map="landslide"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>11,994 villages at risk of landslides</h2>
+    <p>Villages mapped in landslide and flash-flood risk zones. At national scale they read as a density surface; zoom in to see each village.</p>
+    <h3>Provinces with the most at-risk villages</h3>
+    <div class="rows" id="lsrows"></div>
+    <p class="src">Data: Department of Mineral Resources, landslide-risk villages (2024 mapping) · Method: kernel heatmap that hands over to points at zoom 8</p>
+  </div>
+</section>
+
+<section class="card" id="slides">
+  <div class="map" id="m-slides" data-map="slides"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="slh">56,000 hillsides that have already slid</h2>
+    <p id="sltxt"></p>
+    <div class="btns" id="slbtn">
+      <button aria-pressed="true" data-v="s">Landslide scars</button>
+      <button aria-pressed="false" data-v="p">Safe points</button>
+    </div>
+    <div class="key" id="slkey"></div>
+    <h3 id="slh3"></h3>
+    <div class="rows" id="slrows"></div>
+    <p class="src">Data: Department of Mineral Resources, landslide inventory (scars mapped from imagery, dates not recorded) and temporary landslide safe points · Method: UTM zone resolved from each scar&#39;s province; scars counted on a 0.05° (about 5 km) grid</p>
+  </div>
+</section>
+
+<section class="card flip" id="suscept">
+  <div class="map" id="m-suscept" data-map="suscept"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Which slope in Uttaradit fails next?</h2>
+    <p>A model trained on 10,160 mapped landslide scars, the Copernicus elevation model and the national geological map scores every 30 m cell of Uttaradit. The two most susceptible classes cover 10% of the province and hold 89% of the scars it was trained on. Slopes of 30–35° carry almost 11 times their share of scars, and Carboniferous–Permian rocks 5.5 times.</p>
+    <div class="btns" id="subtn"><button aria-pressed="true" data-v="m">Susceptibility</button><button aria-pressed="false" data-v="s">With mapped scars</button></div>
+    <div class="key" id="sukey"></div>
+    <h3>Scars per unit area, by slope (1 = average)</h3>
+    <div class="rows" id="surows"></div>
+    <h3>How far to trust it</h3>
+    <p>Tested on 11 km blocks the model had not seen, it reaches an AUC of 0.94. Counting only hillsides steeper than 10°, that is 0.91. Moved unchanged to the hills of Nakhon Si Thammarat it drops to 0.69, so this is a map of Uttaradit, not a national model.</p>
+    <p class="src">Data: Copernicus DEM GLO-30 (ESA, via AWS Open Data) · Department of Mineral Resources landslide inventory and 1:250,000 geology · Method: frequency ratio and logistic regression after Lee &amp; Pradhan (2007), Landslides 4; slope, elevation, relief, curvature, aspect and rock class; equal numbers of scar and non-scar cells; five-fold spatial block cross-validation. The elevation data postdate many slides, and scar dates are not recorded</p>
+  </div>
+</section>
+
+<div class="chap" id="climate-air"><h2>Climate &amp; air</h2><p>Warming, storms, haze and drought</p></div>
+
+<section class="card" id="warming">
+  <div class="map" id="m-warming" data-map="warming"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Forty-four thermometers, one direction</h2>
+    <p id="wmtxt"></p>
+    <h3>Each year against the 1981–2010 normal: blue cooler, red warmer</h3>
+    <div class="stripes" id="wmstripes" aria-label="Yearly temperature anomaly, 1981 onwards"></div>
+    <div class="axis"><span id="wm0"></span><span id="wm1"></span></div>
+    <h3>Trend per station</h3>
+    <div class="ramp" style="background:linear-gradient(90deg,#4fa3c4,#e9e3d0 20%,#f4a261 55%,#ff4b3e 80%,#7a1f3d)"></div>
+    <div class="axis"><span>0 °C</span><span>+0.25</span><span>+0.5 °C per decade</span></div>
+    <h3>Fastest-warming stations</h3>
+    <div class="rows" id="wmrows"></div>
+    <p class="src">Data: NOAA NCEI, Global Historical Climatology Network daily (GHCN-d), records of the Thai Meteorological Department · Method: yearly mean of daily average temperature where at least 300 days pass quality control; least-squares trend 1981–2025; national anomaly is the mean of station anomalies against each station&#39;s 1981–2010 average, shown for years with 30 or more stations</p>
+  </div>
+</section>
+
+<section class="card flip" id="storms">
+  <div class="map" id="m-storms" data-map="storms"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="sth">75 years of tropical storms</h2>
+    <p id="sttxt"></p>
+    <div class="btns" id="stbtn">
+      <button aria-pressed="true" data-v="all">All storms in the region</button>
+      <button aria-pressed="false" data-v="hit">Crossed Thailand</button>
+    </div>
+    <div class="key"><span><i style="background:#7fc8d8;height:4px;vertical-align:4px"></i>Depression, under 34 kt</span><span><i style="background:#e9c46a;height:4px;vertical-align:4px"></i>Tropical storm, 34–63 kt</span><span><i style="background:#ff4b3e;height:4px;vertical-align:4px"></i>Typhoon, 64 kt and over</span></div>
+    <h3>Storms crossing Thailand by decade</h3>
+    <div class="rows" id="strows"></div>
+    <p class="src">Data: NOAA NCEI, International Best Track Archive for Climate Stewardship (IBTrACS v04r01), Western Pacific basin, 1951–2025 · Method: tracks clipped to the region, coloured by the strongest wind any agency reported inside the map frame</p>
+  </div>
+</section>
+
+<section class="card" id="air">
+  <div class="map" id="m-air" data-map="air"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="airh">Haze season builds in the lower north</h2>
+    <p id="airtxt">Province-average PM2.5 on the morning of 21 December 2026, at the start of the dry-season haze.</p>
+    <div class="btns" id="airbtn">
+      <button aria-pressed="true" data-v="pm">PM2.5, 21 Dec 2026</button>
+      <button aria-pressed="false" data-v="dri">Drought risk, 29 Jun – 5 Jul 2026</button>
+    </div>
+    <div class="ramp" id="airramp"></div>
+    <div class="axis" id="airaxis"></div>
+    <h3>Highest provinces</h3>
+    <div class="rows" id="airrows"></div>
+    <p class="src">Data: GISTDA PM2.5 checker (satellite-model estimate, province mean) and GISTDA crop-drought checker (drought risk index, province mean) · Snapshot harvested 21 Dec 2026</p>
+  </div>
+</section>
+
+<div class="chap" id="fire"><h2>Fire</h2><p>Where, when and how hard the land burns</p></div>
+
+<section class="card flip" id="hotspots">
+  <div class="map" id="m-hotspots" data-map="hotspots"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Fourteen fire seasons from space</h2>
+    <p>NASA&#39;s VIIRS sensor has flagged 2.0 million vegetation-fire hotspots over Thailand since 2012. Burning follows the calendar: 88% fall between January and April and 37% in March alone, when the northern hills and the cane and rice fields are cleared before the rains. The worst single day, 6 March 2014, logged 7,701. The wet La Niña year of 2022 was the quietest, with 48,523.</p>
+    <div class="btns" id="hsbtn">
+      <button aria-pressed="true" data-v="avg">Yearly average</button>
+      <button aria-pressed="false" data-v="yr">Single year</button>
+    </div>
+    <div class="slider" id="hsyr" hidden><input type="range" min="2012" max="2025" value="2024" aria-label="Year"><b>2024</b></div>
+    <div class="ramp" style="background:linear-gradient(90deg,#5e2f2b,#c23a2b 35%,#ff7b4f 65%,#ffe0b0)"></div>
+    <div class="axis"><span>1 hotspot</span><span>20</span><span>200+ per 10 km cell</span></div>
+    <h3 id="hsh3">Hotspots by year</h3>
+    <div class="rows" id="hsrows"></div>
+    <h3>All years, by month</h3>
+    <div class="rows" id="hsmon"></div>
+    <p class="src">Data: NASA FIRMS, VIIRS S-NPP 375 m active fire detections for Thailand, 2012–2025 · Method: vegetation fires only (static industrial sources and low-confidence detections removed, 289,862 in all), counted on a 0.1° grid</p>
+  </div>
+</section>
+
+<section class="card" id="burn">
+  <div class="map" id="m-burn" data-map="burn"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>The same land burns year after year</h2>
+    <p id="burntxt">GISTDA's burn-frequency layer marks 79,088 burned patches covering 24.9 million rai. 22,302 of them burned in three or all four of the surveyed years (2017, 2023, 2024, 2025).</p>
+    <div class="btns" id="burnbtn">
+      <button aria-pressed="true" data-v="freq">Repeat burns 2017–2025</button>
+      <button aria-pressed="false" data-v="scar">Burn scars, 11–20 May 2026</button>
+    </div>
+    <div class="key" id="burnkey"></div>
+    <h3 id="burnh">Burned area by number of years, million rai</h3>
+    <div class="rows" id="burnrows"></div>
+    <p class="src">Data: GISTDA burn frequency and 10-day burn scar features, opendata.gistda.or.th · Method: paged OGC API harvest, patch centroids sized by burned area</p>
+  </div>
+</section>
+
+<section class="card flip" id="severity">
+  <div class="map" id="m-severity" data-map="severity"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>How hard did Chiang Mai burn in 2024?</h2>
+    <p>Two Sentinel-2 images, 19 January and 18 April 2024, bracket the fire season around Chiang Mai and Mae Chaem. The drop in the burn ratio between them shows 762 km² of vegetation with at least moderate-low change, 12% of the vegetated area. Only 112 km² of that is moderate-high or worse. That fits surface fires that burn leaf litter and leave most of the canopy standing.</p>
+    <div class="btns" id="svbtn"><button aria-pressed="true" data-v="m">Severity</button><button aria-pressed="false" data-v="h">With VIIRS hotspots</button></div>
+    <div class="key" id="svkey"></div>
+    <h3>Area showing moderate-low change or more, by distance to a hotspot</h3>
+    <div class="rows" id="svrows"></div>
+    <h3>How far to trust it</h3>
+    <p>Hotspot locations separate from land over 1.5 km away with an AUC of 0.83. Deciduous forest also sheds its leaves in these months, which looks like burning. The median change far from any hotspot (0.10) was subtracted to correct for that, but the low class still mixes light fire with leaf fall.</p>
+    <p class="src">Data: Copernicus Sentinel-2 L2A, tile 47QMA (ESA, via Earth Search on AWS) · NASA FIRMS VIIRS hotspots, 4,235 in the period · Method: differenced Normalized Burn Ratio with offset and severity classes after Key &amp; Benson (2006), FIREMON; 40 m; pixels with little green cover in January left out</p>
+  </div>
+</section>
+
+<section class="card" id="firesup">
+  <div class="map" id="m-firesup" data-map="firesup"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>30,341 forest fires fought on foot</h2>
+    <p>Fires that forest-fire control stations of national parks and wildlife sanctuaries reached and put out, fiscal years 2021 to 2025. Together they burned about 900,000 rai. Fiscal 2024 was the worst, with 10,280 fires. Chiang Mai alone logged one fire in five. Gathering forest products such as mushrooms, honey and wild vegetables is the recorded cause of nearly two in three.</p>
+    <div class="key" id="fskey"></div>
+    <h3>Recorded cause</h3>
+    <div class="rows" id="fsrows"></div>
+    <h3>Fires per fiscal year</h3>
+    <div class="rows" id="fsyrs"></div>
+    <p class="src">Data: Department of National Parks, Wildlife and Plant Conservation, forest fire suppression records FY2021–2025 · Method: UTM zone 47/48 resolved from each record&#39;s province, causes grouped by keyword, circle size by burned area</p>
+  </div>
+</section>
+
+<div class="chap" id="water"><h2>Rivers &amp; floods</h2><p>Basins, wetlands, reservoirs and flooding</p></div>
+
+<section class="card flip" id="basins">
+  <div class="map" id="m-basins" data-map="basins"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>22 river basins by royal decree</h2>
+    <p>Thailand's 22 main river basins, the planning units for flood and drought management under the 2021 Royal Decree on River Basins. Click a basin for its name.</p>
+    <p class="src">Data: Office of the National Water Resources via gdcatalog.go.th · Method: UTM 47N to WGS84, island parts dissolved into their parent basins</p>
+  </div>
+</section>
+
+<section class="card" id="wsc">
+  <div class="map" id="m-wsc" data-map="wsc"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Half the country is lowland, a sixth is protected headwater</h2>
+    <p>Watershed classes rank land by how much the water downstream depends on it. Class 1A, steep headwater forest that is legally off-limits to development, covers about 16% of Thailand and traces the western and northern ranges. Class 5, the flat lowland open to farming and cities, covers nearly half.</p>
+    <div class="key"><span><i style="background:#1f7a4d"></i>1A headwater forest</span><span><i style="background:#4f9a5f"></i>1B headwater, already used</span><span><i style="background:#9cbf7a"></i>2 upland forest</span><span><i style="background:#e9c46a"></i>3 upland farming</span><span><i style="background:#f4a261"></i>4 gentle slopes</span><span><i style="background:#56686a"></i>5 lowland</span></div>
+    <h3>Share of land area</h3>
+    <div class="rows" id="wscrows"></div>
+    <p class="src">Data: Office of Natural Resources and Environmental Policy and Planning, watershed classification (2025 edit), 50,384 polygons · Method: resampled to a 2.5 km grid so the national layer loads in a browser</p>
+  </div>
+</section>
+
+<section class="card flip" id="wetlands">
+  <div class="map" id="m-wetlands" data-map="wetlands"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>36,408 local wetlands</h2>
+    <p>Locally important wetlands, the natural storage that absorbs floodwater. They are densest across the northeastern plateau.</p>
+    <p class="src">Data: Department of Water Resources, local wetlands, harvested from ArcGIS REST 100 records at a time · Method: dot density, one dot per wetland. Source names are mis-encoded, so only locations are shown</p>
+  </div>
+</section>
+
+<section class="card" id="reservoirs">
+  <div class="map" id="m-reservoirs" data-map="reservoirs"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="rvh">The water bank on one winter day</h2>
+    <p id="rvtxt"></p>
+    <div class="btns" id="rvbtn">
+      <button aria-pressed="true" data-v="d">Large reservoirs</button>
+      <button aria-pressed="false" data-v="g">River gauges</button>
+    </div>
+    <div class="key" id="rvkey"></div>
+    <h3 id="rvh3"></h3>
+    <div class="rows" id="rvrows"></div>
+    <p class="src">Data: Hydro-Informatics Institute (HII), ThaiWater public API, reporting Royal Irrigation Department and EGAT stations; snapshot of 21 December 2026 · Method: reservoir storage as a share of normal storage capacity; river stage as a share of bank height at each telemetry gauge</p>
+  </div>
+</section>
+
+<section class="card flip" id="repeat">
+  <div class="map" id="m-repeat" data-map="repeat"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="rph">Where the floods keep coming back</h2>
+    <p id="rptxt"></p>
+    <div class="btns" id="rpbtn">
+      <button aria-pressed="true" data-v="f">Repeated flooding</button>
+      <button aria-pressed="false" data-v="d">Repeated drought</button>
+    </div>
+    <div class="ramp" id="rpramp"></div>
+    <div class="axis"><span>0%</span><span>share of district area</span><span id="rpmax">50%+</span></div>
+    <h3>Most affected districts</h3>
+    <div class="rows" id="rprows"></div>
+    <p class="src">Data: Land Development Department, repeated flood and repeated drought areas by subdistrict, 10-year satellite analysis · Method: subdistrict areas summed to districts by name (over 99% matched), divided by district area</p>
+  </div>
+</section>
+
+<section class="card" id="flood22">
+  <div class="map" id="m-flood22" data-map="flood22"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>The 2022 flood, seen through cloud</h2>
+    <p>Radar sees water through cloud. On 11 October 2022 Sentinel-1 found about 1,780 km² of the lower Chao Phraya plain under water that was dry land in the preceding January to March. Three quarters of it is rice land, much of it low fields that fill first. About 89,000 people live in hexagons that were at least half flooded.</p>
+    <div class="key" id="flkey"></div>
+    <h3>Share of district flooded (%)</h3>
+    <div class="rows" id="flrows"></div>
+    <h3>How far to trust it</h3>
+    <p>District by district, this one day matches GISTDA’s ten-year record of repeated flooding closely (rank correlation 0.80 over 45 districts). Moving the water threshold by 1 dB lowers the area to 1,640 or 1,720 km². Radar misses water between buildings and under trees, so towns are underestimated, and some flooded fields may simply be irrigated.</p>
+    <p class="src">Data: Copernicus Sentinel-1 radiometrically terrain-corrected VV (ESA, via Microsoft Planetary Computer), 11 October 2022 against the median of three passes in January–March 2022 · GISTDA repeated-flood record via the Land Development Department · Land Development Department land use · Kontur Population · Method: tile-based Otsu threshold (−11.5 dB) with change detection, after Twele et al. (2016), International Journal of Remote Sensing 37; 80 m</p>
+  </div>
+</section>
+
+<div class="chap" id="sea"><h2>Sea &amp; coast</h2><p>The seabed, marine life, tides and shoreline</p></div>
+
+<section class="card flip" id="seafloor">
+  <div class="map" id="m-seafloor" data-map="seafloor"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>A shallow gulf</h2>
+    <p id="seatxt">Depth contours along the Gulf of Thailand coast. Most of the surveyed seabed lies less than 30 m down, and the deepest contour reaches only 70 m.</p>
+    <div class="btns" id="seabtn">
+      <button aria-pressed="true" data-v="depth">Depth contours</button>
+      <button aria-pressed="false" data-v="sed">Seabed sediment</button>
+    </div>
+    <div id="seakey"></div>
+    <p class="src">Data: Department of Mineral Resources, nearshore bathymetry and seafloor surficial sediment · Method: UTM 47N to WGS84, 5 m contour interval kept, sediment polygons dissolved by type</p>
+  </div>
+</section>
+
+<section class="card" id="tide">
+  <div class="map" id="m-tide" data-map="tide"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Two seas, two tides</h2>
+    <p>Eight Department of Mineral Resources tide gauges have logged the sea every 10 minutes since 2013 to 2016. Andaman tides are far bigger: at Ranong the water moves about 4 m within a month, at Nakhon Si Thammarat in the gulf only 1.4 m. Click a gauge to draw its record. The records are too short, and too tied to local datums, to read as sea-level rise.</p>
+    <div class="key"><span><i class="dot" style="background:#7fc8d8"></i>Andaman Sea</span><span><i class="dot" style="background:#e9c46a"></i>Gulf of Thailand</span><span>Circle size: tidal range</span></div>
+    <h3>Average monthly tidal range</h3>
+    <div class="rows" id="tdrows"></div>
+    <h3 id="tdh">Monthly mean water level</h3>
+    <svg id="tdchart" viewBox="0 0 400 120" width="100%" height="120" role="img" aria-label="Monthly mean water level"></svg>
+    <div class="axis" id="tdaxis"></div>
+    <p class="src">Data: Department of Mineral Resources, tide gauge water levels 2013–2024 · Method: 10-minute readings averaged by month; months with fewer than 2,000 readings dropped; range = monthly highest minus lowest reading</p>
+  </div>
+</section>
+
+<section class="card flip" id="coast">
+  <div class="map" id="m-coast" data-map="coast"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>A plan for every beach</h2>
+    <p>The Department of Marine and Coastal Resources divides 3,634 km of coastline into 320 beach systems and 1,468 stretches, and assigns each stretch a remedy. Most, 2,594 km, are left to rebalance naturally. 537 km need protection from erosion, 483 km need their stability restored, and 21 km are eroding badly enough to need repair now. 184 of the 320 systems need some intervention.</p>
+    <div class="key" id="cokey"></div>
+    <h3>Coastline by remedy, km</h3>
+    <div class="rows" id="corows"></div>
+    <p class="src">Data: Department of Marine and Coastal Resources, coastal erosion prevention and remedy guidelines, 2024 · Method: each beach system drawn from its start to its end point and coloured by the strongest remedy any of its stretches needs; UTM zone chosen from the easting</p>
+  </div>
+</section>
+
+<section class="card" id="marine">
+  <div class="map" id="m-marine" data-map="marine"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="marh">Turtles, dolphins, dugongs and whales</h2>
+    <p id="martxt"></p>
+    <div class="btns" id="marbtn">
+      <button aria-pressed="true" data-v="fauna">Rare marine animals</button>
+      <button aria-pressed="false" data-v="coral">Coral reef health</button>
+      <button aria-pressed="false" data-v="jelly">Toxic jellyfish</button>
+      <button aria-pressed="false" data-v="dive">Dive sites</button>
+    </div>
+    <div class="key" id="markey"></div>
+    <div class="rows" id="marrows"></div>
+    <p class="src">Data: Department of National Parks, Wildlife and Plant Conservation (marine park sightings 2017–2024, coral reef survey stations) · Department of Marine and Coastal Resources (toxic jellyfish records 2009–2023) · Dive sites in marine national parks, 2025</p>
+  </div>
+</section>
+
+<section class="part" id="human">
+  <h2>Human</h2>
+  <p>People, land, industry, movement and culture: how Thailand lives on that ground.</p>
+  <ul class="toc">
+    <li><a href="#cities"><b>Population &amp; living standards</b><span>Where people live, how hot and how well off</span><em>4 maps</em></a></li>
+    <li><a href="#land"><b>Land use &amp; farming</b><span>Fields, ponds and the forest edge</span><em>3 maps</em></a></li>
+    <li><a href="#industry"><b>Industry &amp; energy</b><span>Factories, waste and power</span><em>3 maps</em></a></li>
+    <li><a href="#movement"><b>Transport &amp; connectivity</b><span>Roads, railways and broadband</span><em>3 maps</em></a></li>
+    <li><a href="#health"><b>Health &amp; preparedness</b><span>Disease and disaster warning</span><em>2 maps</em></a></li>
+    <li><a href="#culture"><b>Culture &amp; heritage</b><span>World Heritage, communities and temples</span><em>1 map</em></a></li>
+  </ul>
+</section>
+
+<div class="chap" id="cities"><h2>Population &amp; living standards</h2><p>Where people live, how hot and how well off</p></div>
+
+<section class="card flip" id="population">
+  <div class="map" id="m-population" data-map="population"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Sixty-seven million people, mapped</h2>
+    <p id="pptxt"></p>
+    <div class="key" id="ppkey"></div>
+    <h3>Share of the population by density</h3>
+    <div class="rows" id="pprows"></div>
+    <p class="src">Data: Kontur Population (December 2026 release), 400 m H3 hexagons built from GHSL, Meta High Resolution Settlement Layer, Microsoft and OpenStreetMap buildings, CC BY 4.0 · Method: hexagon centroids summed into a 0.02° (about 2.2 km) grid, density in people per km²</p>
+  </div>
+</section>
+
+<section class="card" id="heat">
+  <div class="map" id="m-heat" data-map="heat"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Bangkok’s heat follows its people</h2>
+    <p>The middle value of nine Landsat scenes from three cool seasons, all taken around 10:37 in the morning. The least populated fifth of the city region averages 32.5 °C at the surface. The densest areas average about 38 °C. The hottest places are not neighbourhoods but bare concrete: both airports pass 42 °C. Bang Kachao, the green bend in the river, stays near 32 °C.</p>
+    <div class="btns" id="htbtn"><button aria-pressed="true" data-v="t">Surface temperature</button><button aria-pressed="false" data-v="v">Green cover (NDVI)</button></div>
+    <div class="key" id="htkey"></div>
+    <h3>Mean surface temperature by population (°C)</h3>
+    <div class="rows" id="htrows"></div>
+    <h3>What explains it</h3>
+    <p>Across 5,608 hexagons, temperature rises with population (rank correlation 0.79) and falls with green cover (−0.66). Together the two explain 63% of the variation. This is the temperature of roofs and roads, not of the air people feel, and it says nothing about nights.</p>
+    <p class="src">Data: USGS Landsat 8 and 9 Collection 2 Level-2, nine dates from January 2024 to January 2026 (via Microsoft Planetary Computer) · Kontur Population, 400 m hexagons (CC BY 4.0) · Method: temperature–vegetation relationship after Weng, Lu &amp; Schubring (2004), Remote Sensing of Environment 89; cloud-masked median; water removed; 400 m averages for the statistics</p>
+  </div>
+</section>
+
+<section class="card flip" id="wealth">
+  <div class="map" id="m-wealth" data-map="wealth"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Where Thailand is rich and poor</h2>
+    <p>Meta&#39;s Relative Wealth Index estimates living standards for every inhabited 2.4 km tile from satellite imagery and anonymised connectivity data, here 66,659 tiles. Wealth peaks in Bangkok, its neighbouring provinces and Phuket. The lowest averages are in the western border provinces of Tak and Mae Hong Son and along the Mekong in Bueng Kan, Loei and Mukdahan.</p>
+    <div class="ramp" style="background:linear-gradient(90deg,#7a1f3d,#e76f51 25%,#e9c46a 45%,#8ab17d 65%,#2a9d8f 82%,#7fc8d8)"></div>
+    <div class="axis"><span>poorer</span><span>national average</span><span>richer</span></div>
+    <h3>Average index by province (×100)</h3>
+    <div class="rows" id="rwrows"></div>
+    <p class="src">Data: Chi et al. (2022), Relative Wealth Index, Data for Good at Meta, via the Humanitarian Data Exchange, CC BY-NC 4.0 · Method: each tile drawn as a dot that grows to its 2.4 km footprint as you zoom in; provincial averages by point-in-polygon join</p>
+  </div>
+</section>
+
+<section class="card" id="highland">
+  <div class="map" id="m-highland" data-map="highland"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Poverty in the hills</h2>
+    <p>9,814 highland villages in the north and west, home to about 4.7 million people. In 742 of them, more than 60% of residents are on the government&#39;s poverty target list (TPMAP). Six in ten of those are in Chiang Mai and Mae Hong Son, along the Myanmar border.</p>
+    <div class="key" id="hlkey"></div>
+    <div class="rows" id="hlrows"></div>
+    <p class="src">Data: Highland Research and Development Institute, highland communities compared with TPMAP target poor, 2025 · Method: village groups without a matching Ministry of Interior village (2,803) left out; circle size by population</p>
+  </div>
+</section>
+
+<div class="chap" id="land"><h2>Land use &amp; farming</h2><p>Fields, ponds and the forest edge</p></div>
+
+<section class="card flip" id="landuse">
+  <div class="map" id="m-landuse" data-map="landuse"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Rice, rubber and what is left of the forest</h2>
+    <p>The Land Development Department maps land use parcel by parcel at 1:25,000. Sampled every 2 km across all 77 provinces, farmland covers 54% of Thailand and forest 33%. Paddy alone takes 21%, filling the central plain and the northeast. Rubber, oil palm and eucalyptus (14%) dominate the south and the east, and built-up land is only 6%.</p>
+    <div class="btns" id="lubtn">
+      <button aria-pressed="true" data-v="all">All land</button>
+      <button aria-pressed="false" data-v="farm">Farmland</button>
+      <button aria-pressed="false" data-v="forest">Forest</button>
+    </div>
+    <div class="key" id="lukey"></div>
+    <h3>Share of land area</h3>
+    <div class="rows" id="lurows"></div>
+    <p class="src">Data: Land Development Department, land use maps 2564–2568 BE (2021–2025), 1:25,000, 77 provinces · Method: 2.9 GB of province shapefiles sampled onto a 0.02° (about 2 km) national lattice by largest overlap, detailed codes grouped into 12 classes</p>
+  </div>
+</section>
+
+<section class="card" id="ponds">
+  <div class="map" id="m-ponds" data-map="ponds"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>281,199 farm ponds</h2>
+    <p>Each year the Land Development Department digs thousands of small ponds for farmers who live outside irrigation zones, so they can keep a crop going through the dry season. Between 2015 and 2023 the programme dug 281,199 of them, 73% in the northeast. Sakon Nakhon, Nakhon Ratchasima and Ubon Ratchathani got the most.</p>
+    <div class="ramp" style="background:linear-gradient(90deg,#1d3b40,#2a9d8f 35%,#7fc8d8 70%,#e0f5f9)"></div>
+    <div class="axis"><span>1 pond</span><span>per 10 km square</span><span id="pdmax"></span></div>
+    <h3>Ponds dug per year</h3>
+    <div class="rows" id="pdrows"></div>
+    <p class="src">Data: Land Development Department, farm ponds outside irrigation zones, budget years 2015–2023 (2018 was published only as a spreadsheet and is left out) · Method: UTM points counted on a 0.1° grid</p>
+  </div>
+</section>
+
+<section class="card flip" id="forest">
+  <div class="map" id="m-forest" data-map="forest"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="fph">The forest edge, under pressure</h2>
+    <p id="fptxt"></p>
+    <div class="btns" id="fpbtn">
+      <button aria-pressed="true" data-v="enc">Encroachment cases</button>
+      <button aria-pressed="false" data-v="vil">Villages inside protected areas</button>
+    </div>
+    <div class="key" id="fpkey"></div>
+    <p class="src">Data: Royal Forest Department, encroachment cases in national reserved forests, fiscal 2023 · Department of National Parks, Wildlife and Plant Conservation, communities in protected areas, surveys 2019–2023 · Method: case locations converted from UTM zones 47 and 48; circle size by population</p>
+  </div>
+</section>
+
+<div class="chap" id="industry"><h2>Industry &amp; energy</h2><p>Factories, waste and power</p></div>
+
+<section class="card" id="factories">
+  <div class="map" id="m-factories" data-map="factories"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>42,811 registered factories</h2>
+    <p>Every factory licensed by the Ministry of Industry, classified by what it makes from its registered activity. More than a third sit in and around Bangkok. In the provinces, concrete plants, rice mills and cassava yards spread out to serve farms and towns. Zoom in to see each factory.</p>
+    <div class="key" id="fackey"></div>
+    <div class="rows" id="facrows"></div>
+    <p class="src">Data: Office of the Permanent Secretary, Ministry of Industry, factory locations (7 regional files) · Method: keyword classification of registered activity into 9 groups, heatmap to points at zoom 8</p>
+  </div>
+</section>
+
+<section class="card flip" id="waste">
+  <div class="map" id="m-waste" data-map="waste"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Most rubbish is still dumped in the open</h2>
+    <p>Of 2,090 municipal waste sites operating in 2024, 1,611 are open dumps with no lining or cover. Large engineered landfills are few but take the biggest share of the tonnage. Circle size follows tonnes received per day.</p>
+    <div class="key" id="wkey"></div>
+    <h3>Sites by disposal method</h3>
+    <div class="rows" id="wrows"></div>
+    <p class="src">Data: Pollution Control Department, municipal solid waste disposal sites, 2024 · Method: 25 method labels grouped into 8, proportional symbols</p>
+  </div>
+</section>
+
+<section class="card" id="power">
+  <div class="map" id="m-power" data-map="power"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="pwh">Where the power comes from</h2>
+    <p id="pwtxt"></p>
+    <div class="btns" id="pwbtn">
+      <button aria-pressed="true" data-v="p">Power plants</button>
+      <button aria-pressed="false" data-v="a">Airports</button>
+    </div>
+    <div class="key" id="pwkey"></div>
+    <div class="rows" id="pwrows"></div>
+    <p class="src">Data: World Resources Institute, Global Power Plant Database v1.3 (2021, CC BY 4.0) · OurAirports (public domain) · Method: circle size by capacity; airports classed by size and scheduled service</p>
+  </div>
+</section>
+
+<div class="chap" id="movement"><h2>Transport &amp; connectivity</h2><p>Roads, railways and broadband</p></div>
+
+<section class="card flip" id="roads">
+  <div class="map" id="m-roads" data-map="roads"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="rdh">Rural roads: bridges, floods and crashes</h2>
+    <p id="rdtxt"></p>
+    <div class="btns" id="rdbtn">
+      <button aria-pressed="true" data-v="b">Bridges</button>
+      <button aria-pressed="false" data-v="f">Flooded roads</button>
+      <button aria-pressed="false" data-v="a">Crashes</button>
+    </div>
+    <div class="key" id="rdkey"></div>
+    <h3 id="rdh3"></h3>
+    <div class="rows" id="rdrows"></div>
+    <p class="src">Data: Department of Rural Roads, bridge network web service, flood reports 2023–2025 and crash records for fiscal 2025 (October 2024 to September 2025) · Method: flood reports placed at the start of each affected section; circle size by bridge length or casualties</p>
+  </div>
+</section>
+
+<section class="card" id="rail">
+  <div class="map" id="m-rail" data-map="rail"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="railh">2,580 places where road meets railway</h2>
+    <p id="railtxt"></p>
+    <div class="btns" id="railbtn">
+      <button aria-pressed="true" data-v="cross">National level crossings</button>
+      <button aria-pressed="false" data-v="bkk">Bangkok urban rail</button>
+    </div>
+    <div class="key" id="railkey"></div>
+    <div class="rows" id="railrows"></div>
+    <p class="src">Data: Department of Rail Transport, railway crossings inventory and urban rail stations · Method: crossing types grouped into 3 classes; rail lines drawn through stations in code order</p>
+  </div>
+</section>
+
+<section class="card flip" id="net">
+  <div class="map" id="m-net" data-map="net"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>24,699 villages on public broadband</h2>
+    <p>Villages connected under the Net Pracharat programme, which ran fibre and free public Wi-Fi to rural villages that had no commercial broadband. More than half are in the northeast, the region commercial networks reached last.</p>
+    <p class="src">Data: Office of the Permanent Secretary, Ministry of Digital Economy and Society, Net Pracharat villages · Method: dot density, one dot per village</p>
+  </div>
+</section>
+
+<div class="chap" id="health"><h2>Health &amp; preparedness</h2><p>Disease and disaster warning</p></div>
+
+<section class="card" id="dengue">
+  <div class="map" id="m-dengue" data-map="dengue"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Dengue in the upper south, 2025</h2>
+    <p>15,685 dengue cases and 21 deaths reported across seven southern provinces in 2025. Cases ran high in the first weeks of the year and rose again in June with the rains; reports run to week 50. They cluster in the provincial capitals and tourist towns: one reporting area in Mueang Surat Thani alone logged more than 2,000.</p>
+    <div class="bars" id="denbars" aria-label="Cases per week"></div>
+    <div class="axis"><span>week 1</span><span>cases per week</span><span>week 53</span></div>
+    <h3>Places with the most cases</h3>
+    <div class="rows" id="denrows"></div>
+    <p class="src">Data: Department of Disease Control, Office of Disease Prevention and Control Region 11, weekly dengue reports 2025 · Method: weekly records summed per reporting location, proportional symbols</p>
+  </div>
+</section>
+
+<section class="card flip" id="warning">
+  <div class="map" id="m-warning" data-map="warning"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2>Who sounds the alarm</h2>
+    <p id="wntxt">The Department of Disaster Prevention and Mitigation runs 1,533 warning devices: sirens on towers, village broadcast towers and satellite receivers at evacuation points. Half stand in coastal provinces, and the six Andaman provinces hit by the 2004 tsunami hold 128 of the 354 warning towers. Behind them stand 8,222 mapped civil-defence volunteer centres, one in almost every local government area.</p>
+    <div class="btns" id="wnbtn">
+      <button aria-pressed="true" data-v="dev">Warning devices</button>
+      <button aria-pressed="false" data-v="vol">Volunteer centres</button>
+    </div>
+    <div class="key" id="wnkey"></div>
+    <h3 id="wnh">Devices by type</h3>
+    <div class="rows" id="wnrows"></div>
+    <p class="src">Data: Department of Disaster Prevention and Mitigation, warning equipment register 2024 and civil-defence volunteer centres (581 centres without coordinates left out) · Method: coordinates checked against Thailand&#39;s extent</p>
+  </div>
+</section>
+
+<div class="chap" id="culture"><h2>Culture &amp; heritage</h2><p>World Heritage, communities and temples</p></div>
+
+<section class="card" id="heritage">
+  <div class="map" id="m-heritage" data-map="heritage"><div class="wait">Loading map…</div></div>
+  <div>
+    <h2 id="herh">World Heritage and natural wonders</h2>
+    <p id="hertxt"></p>
+    <div class="btns" id="herbtn">
+      <button aria-pressed="true" data-v="sites">Heritage and nature sites</button>
+      <button aria-pressed="false" data-v="ich">Living heritage</button>
+      <button aria-pressed="false" data-v="old">Old communities</button>
+      <button aria-pressed="false" data-v="wat">Abandoned temples</button>
+    </div>
+    <div class="key" id="herkey"></div>
+    <div class="rows" id="herrows"></div>
+    <p class="src">Data: Office of Natural Resources and Environmental Policy and Planning (World Heritage sites, natural sites worth conserving) · Department of Cultural Promotion (intangible cultural heritage register) · Old community quarters (ONEP) · Ramsar sites (ONEP) · National Office of Buddhism (abandoned temples)</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<section class="band data" id="data">
+  <div class="wrap">
+    <h2>From open portals to web maps</h2>
+    <p>Almost everything here comes from public Thai government sources, with a few open global datasets for context. The work was finding data that actually downloads, rescuing what didn't, and making it light enough for the web.</p>
+    <div class="steps">
+      <div><strong>2,168</strong><b>Discover</b><span>dataset records screened on gdcatalog.go.th, data.go.th and opendata.gistda.or.th through their CKAN APIs</span></div>
+      <div><strong>333</strong><b>Filter</b><span>CSV datasets confirmed to carry lat/lon or UTM coordinates</span></div>
+      <div><strong>228k</strong><b>Rescue</b><span>features paged out of ArcGIS REST and OGC APIs where file downloads failed or none existed</span></div>
+      <div><strong>65</strong><b>Publish</b><span>data and image files, about 34 MB in total, rendered with MapLibre GL</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Sources</h3>
+        <ul>
+          <li>Department of Mineral Resources: faults, earthquake zones, geohazard events, landslide-risk villages, sinkholes</li>
+          <li>GISTDA: burn frequency, burn scars, PM2.5, drought risk index</li>
+          <li>Office of the National Water Resources: 22 river basins</li>
+          <li>Department of Water Resources: local wetlands</li>
+          <li>Office of Natural Resources and Environmental Policy and Planning: watershed classes, World Heritage, natural sites</li>
+          <li>Department of National Parks, Wildlife and Plant Conservation: marine animal sightings, coral reef health</li>
+          <li>Department of Marine and Coastal Resources: toxic jellyfish</li>
+          <li>Ministry of Industry: factory locations · Pollution Control Department: waste disposal sites</li>
+          <li>Department of Disease Control: dengue · Ministry of Digital Economy and Society: Net Pracharat villages</li>
+          <li>Department of Rail Transport: level crossings, urban rail · Department of Cultural Promotion: living heritage</li>
+          <li>Royal Forest Department: encroachment cases · Department of Disaster Prevention and Mitigation: warning devices, volunteer centres · Department of Marine and Coastal Resources: coastal erosion remedies · Department of Rural Roads: bridges, road floods, crashes · National Office of Buddhism: abandoned temples · Meta Data for Good: Relative Wealth Index (CC BY-NC 4.0) · NASA FIRMS: VIIRS active fires 2012–2025 · Department of Mineral Resources: landslide inventory, landslide safe points, 1:250,000 rock units, caves, geoparks, natural toxic-element survey · NOAA NCEI: GHCN-daily station records · Hydro-Informatics Institute: ThaiWater reservoirs and river gauges · Kontur Population (CC BY 4.0) · Land Development Department: land use, soil groups and soil erosion for all 77 provinces (5.1 GB of province shapefiles), repeated flood and drought areas, farm ponds · Highland Research and Development Institute: highland villages</li>
+          <li>Department of Mineral Resources: tide gauges · Department of National Parks: forest fire suppression, dive sites</li>
+          <li>Satellite imagery: Copernicus Sentinel-1 and Sentinel-2, Copernicus DEM GLO-30, USGS Landsat 8 and 9, read from AWS Open Data and Microsoft Planetary Computer</li>
+          <li>Basemaps, stored with the page: Terrain Tiles by Mapzen on AWS Open Data (SRTM, GMTED2010, ETOPO1 and others), shaded for this site; <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, darkened</li>
+          <li>Open global data: USGS earthquake catalogue, NOAA IBTrACS storm tracks, WRI Global Power Plant Database, OurAirports</li>
+          <li>Royal Thai Survey Department via HDX: national, provincial and district boundaries</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tools and methods</h3>
+        <ul class="chips">
+          <li>Python</li><li>CKAN API</li><li>ArcGIS REST paging</li><li>OGC API Features</li><li>mapshaper</li><li>Reprojection</li><li>Generalisation</li><li>Reclassification</li><li>Kernel density</li><li>Point-in-polygon joins</li><li>Grid resampling</li><li>Keyword classification</li><li>UTM zone resolution</li><li>Time-series aggregation</li><li>Choropleth by name join</li><li>Run-length encoding</li><li>STAC search</li><li>Cloud-optimised GeoTIFF</li><li>Burn ratio (dNBR)</li><li>SAR flood mapping</li><li>Land surface temperature</li><li>Logistic regression</li><li>Spatial cross-validation</li><li>MapLibre GL JS</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><p>Made by Thanakrit Somrit, Department of Geography and Geoinformatics, Faculty of Arts, Chulalongkorn University.</p>Open Atlas Thailand · Geoinformatics portfolio · For study and illustration only, not an official warning or statistics service.</div>
+</footer>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const C={sea:'#0a2a33',land:'#1d2b2e',prov:'#3a5154',red:'#ff4b3e',sand:'#e9c46a',sky:'#7fc8d8'};
+const cache={},live=new Map();
+const load=n=>cache[n]||(cache[n]=fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json()}));
+const pts=(arr,f)=>({type:'FeatureCollection',features:arr.map(a=>({type:'Feature',geometry:{type:'Point',coordinates:[a[0],a[1]]},properties:f(a)}))});
+const TH=[[97.3,5.6],[105.7,20.5]];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const rows=(id,list,dec)=>{const mx=Math.max(...list.map(x=>x[1]))||1;document.getElementById(id).innerHTML=list.map(([k,v])=>`<div><span>${esc(k)}</span><em style="width:${v/mx*100}%"></em><span>${dec?Number(v).toFixed(dec):fmt(v)}</span></div>`).join('')};
+
+const grid=d=>{const s=d.step,f=[];for(const j in d.r){const r=d.r[j],y0=j*s,y1=y0+s;for(let k=0;k<r.length;k+=3){const x0=r[k]*s,x1=x0+r[k+2]*s;f.push({type:'Feature',properties:{c:r[k+1]},geometry:{type:'Polygon',coordinates:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]]}})}}return{type:'FeatureCollection',features:f}};
+const pal=cs=>['match',['get','c'],...cs.slice(0,-1).flatMap((c,i)=>[i,c]),cs[cs.length-1]];
+const key=(id,ls,cs)=>{document.getElementById(id).innerHTML=ls.map((l,i)=>`<span><i style="background:${cs[i]}"></i>${esc(l)}</span>`).join('')};
+
+let baseName='relief';try{if(localStorage.getItem('basemap')==='sat')baseName='sat'}catch(e){}
+const BZ=[['a',4,5,[67.5,-21.943,135,40.9799]],['b',6,6,[90,0,112.5,27.0591]],['c',7,8,[95.625,2.8114,106.875,21.943]]];
+/* All tiles of one zoom group sit in one JSON file (base64 WebP by "z/x-y"); pack:// hands MapLibre one tile from it */
+if(window.maplibregl)maplibregl.addProtocol('pack',async r=>{
+  const [f,z,xy]=r.url.slice(7).split('/'),b=(await load('base_'+f))[z+'/'+xy];
+  if(!b)throw new Error('no tile '+r.url);
+  return{data:Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer};
+});
+function basemap(m){
+  for(const n of ['relief','sat'])for(const [k,lo,hi,bounds] of BZ){
+    const id='base-'+n+'-'+k;
+    m.addSource(id,{type:'raster',tiles:['pack://'+n+'_'+k+'/{z}/{x}-{y}'],tileSize:512,minzoom:lo,maxzoom:hi,bounds});
+    m.addLayer({id,type:'raster',source:id,layout:{visibility:n===baseName?'visible':'none'},paint:{'raster-fade-duration':150}});
+  }
+}
+function setBase(n){
+  baseName=n;try{localStorage.setItem('basemap',n)}catch(e){}
+  document.documentElement.dataset.base=n;
+  document.querySelectorAll('#basebtn button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));
+  live.forEach(m=>{for(const k of ['relief','sat'])for(const z of BZ){const id='base-'+k+'-'+z[0];if(m.getLayer(id))m.setLayoutProperty(id,'visibility',k===n?'visible':'none')}});
+}
+/* The style has no glyph server, so each label is drawn to a small canvas and used as an icon. id = kind|text */
+const PLACES=[['c','Myanmar',95.9,20.2],['c','Laos',103.6,19.0],['c','Cambodia',104.6,12.6],['c','Vietnam',106.6,17.0],['c','Malaysia',102.2,4.6],['w','Andaman Sea',96.3,9.6],['w','Gulf of Thailand',101.4,10.2],
+['t','Bangkok',100.5,13.75],['t','Chiang Mai',98.98,18.79],['t','Phuket',98.36,7.95],['t','Hat Yai',100.47,7.01],['t','Khon Kaen',102.83,16.43],['t','Nakhon Ratchasima',102.1,14.97],['t','Udon Thani',102.79,17.41],['t','Ubon Ratchathani',104.85,15.23],['t','Phitsanulok',100.26,16.82],['t','Surat Thani',99.33,9.14]];
+function labelImage(m,id){
+  const [k,t]=id.split('|');if(!t||m.hasImage(id))return;
+  const c=document.createElement('canvas'),x=c.getContext('2d'),r=2,z={c:13,w:13,t:12,p:12}[k];
+  const f=`${k==='w'?'italic ':''}${k==='c'?600:500} ${z*r}px Archivo,system-ui,sans-serif`;x.font=f;
+  const w=Math.ceil(x.measureText(t).width)+8*r,h=(z+8)*r;c.width=w;c.height=h;
+  x.font=f;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=3*r;x.strokeStyle='rgba(8,18,20,.8)';x.fillStyle={c:'#c3d0cd',w:'#9fd3e4',t:'#ffffff',p:'#ffffff'}[k];
+  x.strokeText(t,w/2,h/2);x.fillText(t,w/2,h/2);
+  m.addImage(id,x.getImageData(0,0,w,h),{pixelRatio:r});
+}
+function labels(m,prov){
+  const mid=f=>{const P=f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[f.geometry.coordinates];const r=P.map(p=>p[0]).sort((a,b)=>b.length-a.length)[0];let a=0,x=0,y=0;for(let i=0;i<r.length-1;i++){const c=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];a+=c;x+=(r[i][0]+r[i+1][0])*c;y+=(r[i][1]+r[i+1][1])*c}return[x/(3*a),y/(3*a)]};
+  const F=(k,t,c)=>({type:'Feature',properties:{k,i:k+'|'+t},geometry:{type:'Point',coordinates:c}});
+  m.addSource('labels',{type:'geojson',data:{type:'FeatureCollection',features:[...PLACES.map(p=>F(p[0],p[1],[p[2],p[3]])),...prov.features.map(f=>F('p',f.properties.name,mid(f)))]}});
+  const L={'icon-image':['get','i'],'icon-padding':6};
+  m.addLayer({id:'lab-a',type:'symbol',source:'labels',maxzoom:7,filter:['!=',['get','k'],'p'],layout:L});
+  m.addLayer({id:'lab-b',type:'symbol',source:'labels',minzoom:7,filter:['in',['get','k'],['literal',['p','w']]],layout:L});
+}
+function base(id,opt={}){
+  const m=new maplibregl.Map({container:id,preserveDrawingBuffer:false,attributionControl:false,bounds:opt.bounds||TH,fitBoundsOptions:{padding:16},maxZoom:13,minZoom:4,dragRotate:false,cooperativeGestures:true,
+    style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':C.sea}}]}});
+  m.on('styleimagemissing',e=>labelImage(m,e.id));
+  m.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  m.touchZoomRotate.disableRotation();
+  live.set(id,m);
+  return new Promise(res=>m.on('load',async()=>{
+    const [country,prov]=await Promise.all([load('country'),load('provinces')]);
+    basemap(m);
+    m.addSource('country',{type:'geojson',data:country});
+    m.addSource('prov',{type:'geojson',data:prov});
+    m.addLayer({id:'land',type:'fill',source:'country',paint:{'fill-color':C.land,'fill-opacity':0.18}});
+    m.addLayer({id:'prov',type:'line',source:'prov',paint:{'line-color':'#dfe9e6','line-opacity':['interpolate',['linear'],['zoom'],4,0.22,8,0.45],'line-width':0.6}});
+    m.addLayer({id:'edge',type:'line',source:'country',paint:{'line-color':'#eef3f1','line-opacity':0.6,'line-width':['interpolate',['linear'],['zoom'],4,0.7,9,1.6]}});
+    labels(m,prov);
+    res(m);
+  }));
+}
+function pop(m,layer,fn){
+  m.on('click',layer,e=>{new maplibregl.Popup({closeButton:false}).setLngLat(e.lngLat).setHTML(fn(e.features[0].properties)).addTo(m)});
+  m.on('mouseenter',layer,()=>m.getCanvas().style.cursor='pointer');
+  m.on('mouseleave',layer,()=>m.getCanvas().style.cursor='');
+}
+function raster(m,lid,file,Q,labels,cols,unit,on){
+  const url='data/'+file+'.png';let px;
+  m.addSource(lid,{type:'image',url,coordinates:Q});
+  m.addLayer({id:lid,type:'raster',source:lid,paint:{'raster-opacity':0.92,'raster-fade-duration':0,'raster-resampling':'nearest'}},'prov');
+  const Y=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360));
+  const read=()=>px||(px=fetch(url).then(r=>r.blob()).then(createImageBitmap).then(b=>{const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);return x}));
+  m.on('click',async e=>{
+    if(on&&!on())return;
+    const x=await read(),u=(e.lngLat.lng-Q[0][0])/(Q[1][0]-Q[0][0]),v=(Y(Q[0][1])-Y(e.lngLat.lat))/(Y(Q[0][1])-Y(Q[3][1]));
+    if(u<0||u>=1||v<0||v>=1)return;
+    const p=x.getImageData(Math.floor(u*x.canvas.width),Math.floor(v*x.canvas.height),1,1).data;if(!p[3])return;
+    const h='#'+[0,1,2].map(i=>p[i].toString(16).padStart(2,'0')).join(''),k=cols.indexOf(h);
+    if(k>=0)new maplibregl.Popup({closeButton:false}).setLngLat(e.lngLat).setHTML(`<b>${esc(labels[k])}</b> ${esc(unit)}`).addTo(m);
+  });
+}
+function toggle(sel,fn){const bs=[...document.querySelectorAll(sel+' button')];const go=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v||b.dataset.t)===v));try{fn(v)}catch(e){/* map evicted; state is re-applied on rebuild */}};bs.forEach(b=>b.onclick=()=>go(b.dataset.v||b.dataset.t));return v=>{const c=bs.find(b=>b.getAttribute('aria-pressed')==='true');go(c?(c.dataset.v||c.dataset.t):v)}}
+function done(id){const m=live.get(id);if(m)for(const l of ['edge','lab-a','lab-b'])if(m.getLayer(l))m.moveLayer(l);const w=document.querySelector('#'+id+' .wait');if(w)w.remove()}
+
+const builders={
+  async faults(id){
+    const m=await base(id);
+    const [eq,fa]=await Promise.all([load('eqzones'),load('faults')]);
+    m.addSource('eq',{type:'geojson',data:eq});m.addSource('fa',{type:'geojson',data:fa});
+    m.addLayer({id:'eq',type:'fill',source:'eq',paint:{'fill-color':['match',['get','INTENSITY'],'VII','#ff5a3c','VI','#c23a2b','V','#8a3328','IV','#5e2f2b','#3b2a2a'],'fill-opacity':0.85}},'prov');
+    m.addLayer({id:'fa-glow',type:'line',source:'fa',paint:{'line-color':'#ff4b3e','line-width':['interpolate',['linear'],['get','MCE'],5,3,8,9],'line-blur':4,'line-opacity':0.6}});
+    m.addLayer({id:'fa',type:'line',source:'fa',paint:{'line-color':'#ffd1c8','line-width':['interpolate',['linear'],['get','MCE'],5,0.8,8,2.4]}});
+    pop(m,'fa',p=>`<b>${esc(p.F_NAME_E)}</b><br>${esc(p.F_ZONE_E)} fault zone<br>${esc(p.TYPE)} · MCE ${esc(Number(p.MCE).toFixed(1))} · ${esc(Number(p.LENGTH_KM).toFixed(1))} km`);
+    pop(m,'eq',p=>`Intensity <b>${esc(p.INTENSITY)}</b> (MMI)`);
+    done(id);
+  },
+  async events(id){
+    const m=await base(id);
+    const ev=await load('events');
+    m.addSource('ev',{type:'geojson',data:ev});
+    m.addLayer({id:'ev',type:'circle',source:'ev',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,3,10,7],'circle-color':['match',['get','Geohaz_E'],'Landslide',C.red,'Sinkhole',C.sand,C.sky],'circle-opacity':0.85,'circle-stroke-color':'#0d1517','circle-stroke-width':0.6}});
+    pop(m,'ev',p=>`<b>${esc(p.Geohaz_E)}</b>${p.yr?' · '+esc(p.yr):''}<br>${esc(p.prov)}${p.LS_Type_E?'<br>'+esc(p.LS_Type_E):''}`);
+    const bar=document.getElementById('evbars');
+    toggle('#evbtn',t=>{
+      const c={};for(let y=1988;y<=2026;y++)c[y]=0;
+      ev.features.forEach(f=>{const p=f.properties;if(p.yr&&(t==='all'||p.Geohaz_E===t))c[p.yr]++});
+      const mx=Math.max(...Object.values(c),1);
+      bar.innerHTML=Object.entries(c).map(([y,v])=>`<div style="height:${v/mx*100}%" title="${y}: ${v}"></div>`).join('');
+      m.setFilter('ev',t==='all'?null:['==',['get','Geohaz_E'],t]);
+    })('all');
+    done(id);
+  },
+  async landslide(id){
+    const m=await base(id,{bounds:[[97.3,6.5],[102.2,20.5]]});
+    const raw=await load('lsvillages');
+    m.addSource('v',{type:'geojson',data:pts(raw,a=>({prov:a[2]}))});
+    m.addLayer({id:'heat',type:'heatmap',source:'v',maxzoom:9,paint:{'heatmap-radius':['interpolate',['linear'],['zoom'],4,3,9,12],'heatmap-intensity':['interpolate',['linear'],['zoom'],4,0.25,9,1],'heatmap-opacity':['interpolate',['linear'],['zoom'],7.5,1,9,0],
+      'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',0.2,'#5e2f2b',0.5,'#c23a2b',0.8,'#ff7b4f',1,'#ffe0b0']}});
+    m.addLayer({id:'pts',type:'circle',source:'v',minzoom:7.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,2.5,12,6],'circle-color':'#ff7b4f','circle-opacity':['interpolate',['linear'],['zoom'],7.5,0,8.5,0.9]}});
+    pop(m,'pts',p=>`Landslide-risk village<br><b>${esc(p.prov)}</b>`);
+    const c={};raw.forEach(a=>c[a[2]]=(c[a[2]]||0)+1);
+    rows('lsrows',Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8));
+    done(id);
+  },
+  async sinkhole(id){
+    const m=await base(id,{bounds:[[97.8,7.0],[100.6,11.2]]});
+    const s=await load('sinkholes');
+    m.addSource('s',{type:'geojson',data:s});
+    m.addLayer({id:'s',type:'fill',source:'s',paint:{'fill-color':['match',['get','c'],0,'#6c757d',1,'#3d5a4a',2,'#8a9a5b',3,'#e9c46a',4,'#f08a4b','#ff4b3e'],'fill-opacity':0.9}});
+    m.addLayer({id:'s-l',type:'line',source:'s',minzoom:9,paint:{'line-color':'#0d1517','line-width':0.4}});
+    const L=['Limestone hill','Very low','Low','Moderate','High','Very high'];
+    pop(m,'s',p=>`Sinkhole susceptibility: <b>${esc(L[p.c])}</b>`);
+    done(id);
+  },
+  async burn(id){
+    const m=await base(id,{bounds:[[97.3,12.5],[105.7,20.5]]});
+    const [fr,sc]=await Promise.all([load('burnfreq'),load('burnscar')]);
+    const LU=['Agricultural land','National reserved forest','Land reform area','Communities and other','Protected forest','Highway 50 m buffer'];
+    const LC=['#e9c46a','#ff4b3e','#f4a261','#a9bcba','#ff8fa3','#7fc8d8'];
+    const FC=['#5e2f2b','#c23a2b','#ff6b3d','#ffd1a1'];
+    m.addSource('fr',{type:'geojson',data:pts(fr,a=>({f:a[2],r:a[3]}))});
+    m.addSource('sc',{type:'geojson',data:pts(sc,a=>({u:a[2],r:a[3]}))});
+    const rad=['interpolate',['linear'],['zoom'],5,['interpolate',['linear'],['sqrt',['get','r']],0,0.6,30,3],11,['interpolate',['linear'],['sqrt',['get','r']],0,2,30,10]];
+    m.addLayer({id:'fr',type:'circle',source:'fr',paint:{'circle-radius':rad,'circle-color':['match',['get','f'],1,FC[0],2,FC[1],3,FC[2],FC[3]],'circle-opacity':0.85}});
+    m.addLayer({id:'sc',type:'circle',source:'sc',layout:{visibility:'none'},paint:{'circle-radius':rad,'circle-color':['match',['get','u'],0,LC[0],1,LC[1],2,LC[2],3,LC[3],4,LC[4],LC[5]],'circle-opacity':0.85}});
+    const txt=document.getElementById('burntxt'),key=document.getElementById('burnkey'),h=document.getElementById('burnh');
+    toggle('#burnbtn',v=>{
+      m.setLayoutProperty('fr','visibility',v==='freq'?'visible':'none');
+      m.setLayoutProperty('sc','visibility',v==='scar'?'visible':'none');
+      if(v==='freq'){
+        txt.textContent="GISTDA's burn-frequency layer marks 79,088 burned patches covering 24.9 million rai. 22,302 of them burned in three or all four of the surveyed years (2017, 2023, 2024, 2025).";
+        key.innerHTML=['Burned 1 year','2 years','3 years','All 4 years'].map((t,i)=>`<span><i class="dot" style="background:${FC[i]}"></i>${t}</span>`).join('');
+        h.textContent='Burned area by number of years, million rai';
+        const a=[0,0,0,0];fr.forEach(x=>a[x[2]-1]+=x[3]);
+        rows('burnrows',['Burned 1 year','2 years','3 years','All 4 years'].map((t,i)=>[t,a[i]/1e6]),2);
+      }else{
+        txt.textContent='One 10-day window at the end of the 2026 dry season: 79,435 new burn scars covering 765,539 rai. Agricultural land burned most, but national reserved and protected forests together lost more than 329,000 rai.';
+        key.innerHTML=LU.map((t,i)=>`<span><i class="dot" style="background:${LC[i]}"></i>${t}</span>`).join('');
+        h.textContent='Burned area by land tenure, rai';
+        const a=LU.map(()=>0);sc.forEach(x=>a[x[2]]+=x[3]);
+        rows('burnrows',LU.map((t,i)=>[t,a[i]]).sort((x,y)=>y[1]-x[1]));
+      }
+    })('freq');
+    done(id);
+  },
+  async air(id){
+    const m=await base(id);
+    const pv=await load('provinces');
+    m.addLayer({id:'ch',type:'fill',source:'prov',paint:{'fill-opacity':0.92}},'prov');
+    const pmCol=['step',['get','pm'],'#4aa3c8',15,'#5fb88a',25,'#e9c46a',37.5,'#f08a4b',75,'#ff4b3e'];
+    const drCol=['interpolate',['linear'],['get','dri'],0,'#1d3b40',30,'#5e7a5a',50,'#e9c46a',62.5,'#f08a4b',80,'#ff4b3e'];
+    const H=document.getElementById('airh'),T=document.getElementById('airtxt'),R=document.getElementById('airramp'),A=document.getElementById('airaxis');
+    let mode='pm';
+    pop(m,'ch',p=>mode==='pm'?`<b>${esc(p.name)}</b><br>PM2.5 ${esc(p.pm)} µg/m³ · 24 h mean ${esc(p.pm24)}`:`<b>${esc(p.name)}</b><br>Drought risk index ${esc(p.dri)}`);
+    const P=pv.features.map(f=>f.properties);
+    toggle('#airbtn',v=>{
+      mode=v;
+      if(v==='pm'){
+        m.setPaintProperty('ch','fill-color',pmCol);
+        const s=P.slice().sort((a,b)=>b.pm-a.pm),top=s[0],low=s[s.length-1];
+        H.textContent='Haze season builds in the lower north';
+        T.textContent=`Province-average PM2.5 on the morning of 21 December 2026, at the start of the dry-season haze. ${top.name} reads highest at ${top.pm.toFixed(1)} µg/m³ and ${low.name} lowest at ${low.pm.toFixed(1)}. Colours follow Thailand's AQI bands.`;
+        R.style.background='linear-gradient(90deg,#4aa3c8 0 20%,#5fb88a 20% 40%,#e9c46a 40% 60%,#f08a4b 60% 80%,#ff4b3e 80%)';
+        A.innerHTML='<span>0</span><span>15</span><span>25</span><span>37.5</span><span>75 µg/m³</span>';
+        rows('airrows',P.map(p=>[p.name,p.pm]).sort((a,b)=>b[1]-a[1]).slice(0,8),1);
+      }else{
+        m.setPaintProperty('ch','fill-color',drCol);
+        const top=P.slice().sort((a,b)=>b.dri-a.dri);
+        H.textContent='Drought risk, mid-rainy season';
+        T.textContent=`GISTDA's drought risk index for 29 June to 5 July 2026, averaged by province. Even in the rainy season, ${top[0].name} and ${top[1].name} reach moderate risk at about ${Math.round(top[0].dri)}.`;
+        R.style.background='linear-gradient(90deg,#1d3b40,#5e7a5a 37%,#e9c46a 62%,#f08a4b 78%,#ff4b3e)';
+        A.innerHTML='<span>0</span><span>50</span><span>index 100</span>';
+        rows('airrows',P.map(p=>[p.name,p.dri]).sort((a,b)=>b[1]-a[1]).slice(0,8),1);
+      }
+    })('pm');
+    done(id);
+  },
+  async basins(id){
+    const m=await base(id);
+    const b=await load('basins');
+    const pal=['#7fc8d8','#e9c46a','#f4a261','#2a9d8f','#a3c4bc','#e76f51','#8ab17d','#b5838d','#6d9dc5','#ffb4a2','#c9ada7','#90be6d','#43aa8b','#f9c74f','#577590','#f8961e','#9a8c98','#4d908e','#d4a373','#84a59d','#e5989b','#bde0fe'];
+    b.features.forEach((f,i)=>f.properties.col=pal[i%pal.length]);
+    m.addSource('b',{type:'geojson',data:b});
+    m.addLayer({id:'b',type:'fill',source:'b',paint:{'fill-color':['get','col'],'fill-opacity':0.72}},'prov');
+    m.addLayer({id:'b-l',type:'line',source:'b',paint:{'line-color':'#0d1517','line-width':1.2}});
+    pop(m,'b',p=>`<b>${esc(p.n)}</b> basin`);
+    done(id);
+  },
+  async wetlands(id){
+    const m=await base(id);
+    const w=await load('wetlands');
+    m.addSource('w',{type:'geojson',data:pts(w,()=>({}))});
+    m.addLayer({id:'wp',type:'circle',source:'w',paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,0.7,8,2,13,5],'circle-color':'#7fc8d8','circle-opacity':['interpolate',['linear'],['zoom'],4,0.45,9,0.9]}});
+    done(id);
+  },
+  async wsc(id){
+    const m=await base(id);
+    const g=await load('wsc');
+    const WC=['#1f7a4d','#4f9a5f','#9cbf7a','#e9c46a','#f4a261','#56686a'];
+    const WN=['1A headwater forest','1B headwater, already used','2 upland forest','3 upland farming','4 gentle slopes','5 lowland'];
+    const h=0.0118;
+    m.addSource('w',{type:'geojson',data:{type:'FeatureCollection',features:g.map(a=>{const dx=h/Math.cos(a[1]*Math.PI/180),x=a[0],y=a[1];return{type:'Feature',properties:{c:a[2]},geometry:{type:'Polygon',coordinates:[[[x-dx,y-h],[x+dx,y-h],[x+dx,y+h],[x-dx,y+h],[x-dx,y-h]]]}}})}});
+    m.addLayer({id:'w',type:'fill',source:'w',paint:{'fill-color':['match',['get','c'],0,WC[0],1,WC[1],2,WC[2],3,WC[3],4,WC[4],WC[5]],'fill-antialias':false}},'prov');
+    pop(m,'w',p=>`Watershed class <b>${esc(WN[p.c])}</b>`);
+    const c=[0,0,0,0,0,0];g.forEach(a=>c[a[2]]++);
+    rows('wscrows',WN.map((n,i)=>[n,c[i]/g.length*100]),0);
+    document.querySelectorAll('#wscrows span:last-child').forEach(s=>s.textContent+='%');
+    done(id);
+  },
+  async seafloor(id){
+    const m=await base(id,{bounds:[[99.0,6.8],[103.0,13.8]]});
+    const [b,s]=await Promise.all([load('bathy'),load('sediment')]);
+    const SN=['Marine Mud Sediment','Sandy Mud Sediment','Muddy Sand Sediment','Marine Sand Sediment','Shell Fragment'];
+    const SL=['Mud','Sandy mud','Muddy sand','Sand','Shell fragments'];
+    const SC=['#6b5a4c','#8f7a58','#bfa36a','#e9d29a','#f6f0dc'];
+    m.addSource('s',{type:'geojson',data:s});m.addSource('b',{type:'geojson',data:b});
+    m.addLayer({id:'s',type:'fill',source:'s',layout:{visibility:'none'},paint:{'fill-color':['match',['get','n'],SN[0],SC[0],SN[1],SC[1],SN[2],SC[2],SN[3],SC[3],SC[4]],'fill-opacity':0.9}},'land');
+    m.addLayer({id:'b',type:'line',source:'b',paint:{'line-color':['interpolate',['linear'],['get','z'],-70,'#2c6e8f',-30,'#4fa3c4',-10,'#8fd3e3',0,'#d7f1f6'],'line-width':['interpolate',['linear'],['zoom'],5,0.5,10,1.4]}},'land');
+    pop(m,'b',p=>`Depth <b>${esc(-p.z)} m</b>`);
+    pop(m,'s',p=>`Seabed: <b>${esc(SL[SN.indexOf(p.n)]||p.n)}</b>`);
+    const T=document.getElementById('seatxt'),K=document.getElementById('seakey');
+    toggle('#seabtn',v=>{
+      m.setLayoutProperty('b','visibility',v==='depth'?'visible':'none');
+      m.setLayoutProperty('s','visibility',v==='sed'?'visible':'none');
+      if(v==='depth'){
+        T.textContent='Depth contours along the Gulf of Thailand coast, every 5 m. Most of the surveyed seabed lies less than 30 m down, and the deepest contour reaches only 70 m. Click a line for its depth.';
+        K.innerHTML='<div class="ramp" style="background:linear-gradient(90deg,#d7f1f6,#8fd3e3 15%,#4fa3c4 45%,#2c6e8f)"></div><div class="axis"><span>0 m</span><span>30 m</span><span>70 m</span></div>';
+      }else{
+        T.textContent='What the seabed is made of along the gulf coast, from soft marine mud through sandy mixes to clean sand and shell fragments. Click an area for its type.';
+        K.innerHTML='<div class="key">'+SL.map((n,i)=>`<span><i style="background:${SC[i]}"></i>${n}</span>`).join('')+'</div>';
+      }
+    })('depth');
+    done(id);
+  },
+  async marine(id){
+    const m=await base(id,{bounds:[[97.3,5.6],[102.9,13.9]]});
+    const [mf,co,jf,dv]=await Promise.all([load('marine'),load('coral'),load('jelly'),load('dive')]);
+    const DN=['Snorkelling','Scuba diving','Snorkelling and scuba'],DC=['#7fc8d8','#2c6e8f','#e9c46a'];
+    const FN=['Sea turtles','Dolphins and porpoises','Sharks','Dugongs','Whales','Rays'],FC=['#8ab17d','#7fc8d8','#a9bcba','#e9c46a','#c39bd3','#f4a261'];
+    const CN=['Very good','Good','Fair','Poor','Very poor'],CC=['#2a9d8f','#8ab17d','#e9c46a','#f08a4b','#ff4b3e'];
+    const JN=['Box jellyfish','True jellyfish','Hydrozoans, incl. Portuguese man o\' war'],JC=['#ff4b3e','#e9c46a','#7fc8d8'];
+    const mt=(n,c)=>['match',['get','g'],...n.flatMap((_,i)=>[i,c[i]]).slice(0,-2),c[c.length-1]];
+    m.addSource('f',{type:'geojson',data:pts(mf.p,a=>({g:a[2],s:mf.sp[a[3]],n:a[4],y:a[5]}))});
+    m.addSource('c',{type:'geojson',data:pts(co,a=>({g:a[2],l:a[3],d:a[4],p:a[5]}))});
+    m.addSource('j',{type:'geojson',data:pts(jf,a=>({g:a[2],y:a[3]}))});
+    m.addSource('d',{type:'geojson',data:pts(dv,a=>({g:a[2],v:a[3],x:a[4],z:a[5]}))});
+    const r=['interpolate',['linear'],['zoom'],5,3.5,10,7];
+    m.addLayer({id:'f',type:'circle',source:'f',paint:{'circle-radius':r,'circle-color':mt(FN,FC),'circle-opacity':0.85,'circle-stroke-color':'#0d1517','circle-stroke-width':0.6}});
+    m.addLayer({id:'c',type:'circle',source:'c',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,4.5,10,9],'circle-color':mt(CN,CC),'circle-stroke-color':'#0d1517','circle-stroke-width':0.8}});
+    m.addLayer({id:'j',type:'circle',source:'j',layout:{visibility:'none'},paint:{'circle-radius':r,'circle-color':mt(JN,JC),'circle-opacity':0.85,'circle-stroke-color':'#0d1517','circle-stroke-width':0.6}});
+    pop(m,'f',p=>`<b>${esc(p.s)}</b><br>${esc(FN[p.g])} · ${esc(p.n)} seen${p.y?' · '+esc(p.y):''}`);
+    pop(m,'c',p=>`Reef condition <b>${esc(CN[p.g])}</b><br>Live coral ${esc(p.l)}% · dead coral ${esc(p.d)}%<br>${esc(p.p)}`);
+    m.addLayer({id:'d',type:'circle',source:'d',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,4,10,8],'circle-color':mt(DN,DC),'circle-stroke-color':['case',['==',['get','x'],1],'#ff4b3e','#0d1517'],'circle-stroke-width':['case',['==',['get','x'],1],2,0.6]}});
+    pop(m,'d',p=>`<b>${esc(DN[p.g])}</b>${p.z?' · '+esc(p.z)+' m':''}${p.x?'<br>Closed at present':''}`);
+    pop(m,'j',p=>`<b>${esc(JN[p.g])}</b>${p.y?'<br>Recorded '+esc(p.y):''}`);
+    const H=document.getElementById('marh'),T=document.getElementById('martxt'),K=document.getElementById('markey');
+    const count=(arr,i,n)=>{const c=n.map(()=>0);arr.forEach(a=>c[a[i]]++);return n.map((x,k)=>[x,c[k]])};
+    toggle('#marbtn',v=>{
+      ['f','c','j','d'].forEach(l=>m.setLayoutProperty(l,'visibility',l===v[0]?'visible':'none'));
+      let N,C;
+      if(v==='fauna'){N=FN;C=FC;H.textContent='Turtles, dolphins, dugongs and whales';
+        T.textContent=`${fmt(mf.p.length)} sightings of rare marine animals logged by marine national park staff from 2017 to 2024. Sea turtles are seen most often; nearly 4 in 5 dugong sightings come from the seagrass beds off Trang, and whales are logged on both coasts.`;
+        rows('marrows',count(mf.p,2,FN).sort((a,b)=>b[1]-a[1]));}
+      else if(v==='coral'){N=CN;C=CC;H.textContent='How healthy are the reefs?';
+        T.textContent=`Condition of the coral at ${co.length} survey stations in marine national parks, rated from the share of live against dead coral. Fewer than half are in good or very good condition.`;
+        rows('marrows',count(co,2,CN));}
+      else if(v==='jelly'){N=JN;C=JC;H.textContent='Where toxic jellyfish turn up';
+        T.textContent=`${fmt(jf.length)} records of toxic jellyfish on Thai beaches from 2009 to 2023. Box jellyfish, the most dangerous, make up more than 60% and turn up on both coasts, with clusters around Ko Samui and Ko Pha-ngan in the gulf.`;
+        rows('marrows',count(jf,2,JN).sort((a,b)=>b[1]-a[1]));}
+      else{N=DN;C=DC;H.textContent='Where to dive';
+        T.textContent=`${dv.length} dive and snorkelling sites inside marine national parks, from Ko Chang in the east to the Similan Islands and Ko Lipe in the Andaman Sea. ${dv.filter(a=>a[4]).length} are closed at present (red ring).`;
+        rows('marrows',count(dv,2,DN).sort((a,b)=>b[1]-a[1]));}
+      K.innerHTML=N.map((n,i)=>`<span><i class="dot" style="background:${C[i]}"></i>${n}</span>`).join('');
+    })('fauna');
+    done(id);
+  },
+  async factories(id){
+    const m=await base(id);
+    const f=await load('factories');
+    const N=['Construction materials','Vehicle repair','Food and farm produce','Wood and rubber','Recycling and waste','Metal and machinery','Chemicals and plastics','Textiles and garments','Other'];
+    const C=['#a9bcba','#7fc8d8','#e9c46a','#8ab17d','#2a9d8f','#6d9dc5','#ff8fa3','#c39bd3','#56686a'];
+    m.addSource('f',{type:'geojson',data:pts(f,a=>({c:a[2]}))});
+    m.addLayer({id:'heat',type:'heatmap',source:'f',maxzoom:9,paint:{'heatmap-radius':['interpolate',['linear'],['zoom'],4,3,9,10],'heatmap-intensity':['interpolate',['linear'],['zoom'],4,0.2,9,0.8],'heatmap-opacity':['interpolate',['linear'],['zoom'],7.5,1,9,0],
+      'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',0.15,'#2b4a52',0.4,'#4fa3c4',0.7,'#e9c46a',1,'#fff3d1']}});
+    m.addLayer({id:'pts',type:'circle',source:'f',minzoom:7.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,2.5,12,5],'circle-color':['match',['get','c'],...C.slice(0,-1).flatMap((c,i)=>[i,c]),C[8]],'circle-opacity':['interpolate',['linear'],['zoom'],7.5,0,8.5,0.9]}});
+    pop(m,'pts',p=>`Factory: <b>${esc(N[p.c])}</b>`);
+    document.getElementById('fackey').innerHTML=N.map((n,i)=>`<span><i class="dot" style="background:${C[i]}"></i>${n}</span>`).join('');
+    const c=N.map(()=>0);f.forEach(a=>c[a[2]]++);
+    rows('facrows',N.map((n,i)=>[n,c[i]]).sort((a,b)=>b[1]-a[1]));
+    done(id);
+  },
+  async waste(id){
+    const m=await base(id);
+    const w=await load('waste');
+    const N=['Open dump','Controlled dump','Incinerator, no air treatment','Open burning','Engineered landfill','Refuse fuel, waste-to-energy or mixed','Transfer station','Other'];
+    const C=['#ff4b3e','#f08a4b','#c39bd3','#ff8fa3','#2a9d8f','#7fc8d8','#a9bcba','#56686a'];
+    m.addSource('w',{type:'geojson',data:pts(w,a=>({m:a[2],t:a[3],d:a[4],p:a[5]}))});
+    m.addLayer({id:'w',type:'circle',source:'w',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['interpolate',['linear'],['sqrt',['get','t']],0,1.6,10,3.5,60,10],10,['interpolate',['linear'],['sqrt',['get','t']],0,4,10,9,60,24]],'circle-color':['match',['get','m'],...C.slice(0,-1).flatMap((c,i)=>[i,c]),C[7]],'circle-opacity':0.8,'circle-stroke-color':'#0d1517','circle-stroke-width':0.6}});
+    pop(m,'w',p=>`<b>${esc(N[p.m])}</b><br>${p.t?esc(p.t)+' tonnes a day<br>':''}${esc(p.d)}, ${esc(p.p)}`);
+    document.getElementById('wkey').innerHTML=N.map((n,i)=>`<span><i class="dot" style="background:${C[i]}"></i>${n}</span>`).join('');
+    const c=N.map(()=>0);w.forEach(a=>c[a[2]]++);
+    rows('wrows',N.map((n,i)=>[n,c[i]]).sort((a,b)=>b[1]-a[1]));
+    done(id);
+  },
+  async dengue(id){
+    const m=await base(id,{bounds:[[97.9,7.3],[100.6,11.0]]});
+    const d=await load('dengue');
+    m.addSource('d',{type:'geojson',data:pts(d.d,a=>({c:a[2],x:a[3],n:a[4],p:a[5]}))});
+    m.addLayer({id:'d',type:'circle',source:'d',paint:{'circle-radius':['interpolate',['linear'],['zoom'],6,['interpolate',['linear'],['sqrt',['get','c']],1,1.5,60,15],10,['interpolate',['linear'],['sqrt',['get','c']],1,4,60,36]],'circle-color':'#ff4b3e','circle-opacity':0.6,'circle-stroke-color':'#ffd1c8','circle-stroke-width':0.8}});
+    pop(m,'d',p=>`<b>${esc(p.n)}</b>, ${esc(p.p)}<br>${fmt(p.c)} cases${p.x?' · '+esc(p.x)+' deaths':''}`);
+    const mx=Math.max(...d.w);
+    document.getElementById('denbars').innerHTML=d.w.map((v,i)=>`<div style="height:${v/mx*100}%" title="Week ${i+1}: ${v}"></div>`).join('');
+    const t={};d.d.forEach(a=>{const k=a[4]+', '+a[5];t[k]=(t[k]||0)+a[2]});
+    rows('denrows',Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,6));
+    done(id);
+  },
+  async net(id){
+    const m=await base(id);
+    const v=await load('netvillages');
+    m.addSource('v',{type:'geojson',data:pts(v,()=>({}))});
+    m.addLayer({id:'v',type:'circle',source:'v',paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,0.8,8,2,13,5],'circle-color':'#e9c46a','circle-opacity':['interpolate',['linear'],['zoom'],4,0.5,9,0.9]}});
+    done(id);
+  },
+  async rail(id){
+    const m=await base(id);
+    const [cr,rl]=await Promise.all([load('crossings'),load('rail')]);
+    const CN=['Bridge or underpass','Level crossing, authorised','Unauthorised crossing'],CC=['#7fc8d8','#e9c46a','#ff4b3e'];
+    const LC={'ARL':'#d24b5a','Blue':'#4d86e6','Dark green':'#2aa36b','Light green':'#9bd35a','Gold':'#d8b53a','Purple':'#a76bd6','Red north':'#ff5a5f','Red west':'#ff9aa0'};
+    m.addSource('cr',{type:'geojson',data:pts(cr,a=>({c:a[2],p:a[3]}))});
+    m.addSource('ln',{type:'geojson',data:{type:'FeatureCollection',features:rl.seg.map(s=>({type:'Feature',properties:{col:LC[rl.lines[s.l]]||'#eee',n:rl.lines[s.l]},geometry:{type:'LineString',coordinates:s.c}}))}});
+    m.addSource('st',{type:'geojson',data:pts(rl.st,a=>({l:rl.lines[a[2]],n:a[4],k:a[5],col:LC[rl.lines[a[2]]]||'#eee'}))});
+    m.addLayer({id:'cr',type:'circle',source:'cr',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.2,11,6],'circle-color':['match',['get','c'],0,CC[0],1,CC[1],CC[2]],'circle-opacity':0.9}});
+    m.addLayer({id:'ln',type:'line',source:'ln',layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':['get','col'],'line-width':['interpolate',['linear'],['zoom'],9,2,13,5]}});
+    m.addLayer({id:'st',type:'circle',source:'st',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,2.5,13,6],'circle-color':'#0d1517','circle-stroke-color':['get','col'],'circle-stroke-width':2}});
+    pop(m,'cr',p=>`<b>${esc(CN[p.c])}</b><br>${esc(p.p)}`);
+    pop(m,'st',p=>`<b>${esc(p.n)}</b><br>${esc(p.l)} line · ${esc(p.k)}`);
+    const H=document.getElementById('railh'),T=document.getElementById('railtxt'),K=document.getElementById('railkey');
+    toggle('#railbtn',v=>{
+      const b=v==='bkk';
+      m.setLayoutProperty('cr','visibility',b?'none':'visible');['ln','st'].forEach(l=>m.setLayoutProperty(l,'visibility',b?'visible':'none'));
+      if(!b){H.textContent=`${fmt(cr.length)} places where road meets railway`;
+        T.textContent='Every road crossing on the State Railway network, which traces the lines themselves. Nearly a quarter are unauthorised crossings that villagers cut across the tracks, with no barrier or signal.';
+        K.innerHTML=CN.map((n,i)=>`<span><i class="dot" style="background:${CC[i]}"></i>${n}</span>`).join('');
+        const c=[0,0,0];cr.forEach(a=>c[a[2]]++);rows('railrows',CN.map((n,i)=>[n,c[i]]));
+        m.fitBounds(TH,{padding:16});}
+      else{H.textContent=`Bangkok's ${rl.st.length} urban rail stations`;
+        T.textContent=`The open urban rail network of Greater Bangkok: ${rl.lines.length} lines from the Airport Rail Link to the Gold Line people mover. Lines are drawn station to station, so curves are straightened.`;
+        K.innerHTML=rl.lines.map(l=>`<span><i style="background:${LC[l]};height:4px;vertical-align:4px"></i>${esc(l)}</span>`).join('');
+        const c={};rl.st.forEach(a=>{const l=rl.lines[a[2]];c[l]=(c[l]||0)+1});rows('railrows',Object.entries(c).sort((a,b)=>b[1]-a[1]));
+        m.fitBounds([[100.3,13.55],[100.9,14.1]],{padding:16});}
+    })('cross');
+    done(id);
+  },
+  async heritage(id){
+    const m=await base(id);
+    const [h,oc,wt,rs]=await Promise.all([load('heritage'),load('oldcomm'),load('wats'),load('ramsar')]);
+    const NC=['#7fc8d8','#e9c46a','#a9bcba','#8ab17d','#2a9d8f','#c39bd3','#6d9dc5','#ff8fa3','#f4a261','#f6f0dc'];
+    const DOM=['Literature','Performing arts','Festivals and rituals','Traditional knowledge','Crafts','Folk games and sports'];
+    m.addSource('n',{type:'geojson',data:pts(h.nat,a=>({t:a[2],d:a[3],p:a[4]}))});
+    m.addSource('wh',{type:'geojson',data:pts(h.wh,a=>({k:a[2],n:a[3],y:a[4]}))});
+    m.addSource('i',{type:'geojson',data:pts(h.ich,a=>({d:a[2],r:a[3]}))});
+    m.addSource('o',{type:'geojson',data:pts(oc,a=>({d:a[2],p:a[3],h:a[4]}))});
+    m.addSource('wt',{type:'geojson',data:pts(wt,a=>({p:a[3]}))});
+    m.addSource('rs',{type:'geojson',data:pts(rs,a=>({}))});
+    m.addLayer({id:'n',type:'circle',source:'n',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,3,10,6],'circle-color':['match',['get','t'],...NC.slice(0,-1).flatMap((c,i)=>[i,c]),NC[9]],'circle-opacity':0.9,'circle-stroke-color':'#0d1517','circle-stroke-width':0.6}});
+    m.addLayer({id:'wh',type:'circle',source:'wh',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,6,10,11],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':['match',['get','k'],1,'#8ab17d','#ff4b3e'],'circle-stroke-width':2.5}});
+    m.addLayer({id:'i',type:'circle',source:'i',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.4,10,5],'circle-color':['match',['get','r'],1,'#ff4b3e','#e9c46a'],'circle-opacity':0.8}});
+    m.addLayer({id:'o',type:'circle',source:'o',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,3.5,10,7],'circle-color':['match',['get','h'],1,'#ff8fa3','#e9c46a'],'circle-opacity':0.9,'circle-stroke-color':'#0d1517','circle-stroke-width':0.6}});
+    m.addLayer({id:'wt',type:'circle',source:'wt',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.6,10,6],'circle-color':'#d9a066','circle-opacity':0.85,'circle-stroke-color':'#0d1517','circle-stroke-width':0.5}});
+    m.addLayer({id:'rs',type:'circle',source:'rs',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,6,10,11],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#4fa3c4','circle-stroke-width':2.5}});
+    pop(m,'wt',p=>`<b>Abandoned temple</b><br>${esc(p.p)} province`);
+    pop(m,'rs',()=>'<b>Ramsar wetland</b><br>Wetland of international importance');
+    pop(m,'o',p=>`<b>Old community quarter</b><br>${esc(p.d)}, ${esc(p.p)}${p.h?'<br>Declared provincial heritage':''}`);
+    pop(m,'n',p=>`<b>${esc(h.ntypes[p.t])}</b><br>${esc(p.d)}, ${esc(p.p)}`);
+    pop(m,'wh',p=>`<b>${esc(p.n)}</b><br>${p.k?'Natural':'Cultural'} World Heritage, inscribed ${esc(p.y)}`);
+    pop(m,'i',p=>`<b>${esc(DOM[p.d])}</b><br>${p.r?'At risk of being lost':'Widely practised'}`);
+    const H=document.getElementById('herh'),T=document.getElementById('hertxt'),K=document.getElementById('herkey');
+    toggle('#herbtn',v=>{
+      const i=v==='ich';
+      ['n','wh','rs'].forEach(l=>m.setLayoutProperty(l,'visibility',v==='sites'?'visible':'none'));m.setLayoutProperty('wt','visibility',v==='wat'?'visible':'none');m.setLayoutProperty('i','visibility',i?'visible':'none');m.setLayoutProperty('o','visibility',v==='old'?'visible':'none');
+      if(v==='wat'){H.textContent='Temples the monks left behind';
+        T.textContent=`${fmt(wt.length)} abandoned temples and other central religious properties located by the National Office of Buddhism. They cluster in old settled country: Chai Nat, Suphan Buri, Nakhon Si Thammarat, Lamphun and Sukhothai each hold 70 or more.`;
+        K.innerHTML='<span><i class="dot" style="background:#d9a066"></i>Abandoned temple site</span>';
+        const c={};wt.forEach(a=>c[a[3]]=(c[a[3]]||0)+1);rows('herrows',Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6));}
+      else if(v==='old'){H.textContent='Old quarters that kept their character';
+        T.textContent=`${oc.length} old community quarters recorded across the country: market streets, riverside shophouse rows and temple neighbourhoods that still keep their historic buildings and ways of life. ${oc.filter(a=>a[4]).length} have been declared provincial heritage (pink).`;
+        K.innerHTML='<span><i class="dot" style="background:#ff8fa3"></i>Declared provincial heritage</span><span><i class="dot" style="background:#e9c46a"></i>Recorded old quarter</span>';
+        const c={};oc.forEach(a=>c[a[3]]=(c[a[3]]||0)+1);rows('herrows',Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6));}
+      else if(!i){H.textContent='World Heritage and natural wonders';
+        T.textContent=`Thailand's 8 World Heritage properties (rings, at their ${h.wh.length} component parks and sites) and ${h.nat.length} natural sites listed as worth conserving, from waterfalls and caves to hot springs and fossil beds, plus Thailand's ${rs.length} Ramsar wetlands (blue rings).`;
+        K.innerHTML='<span><i class="dot" style="border:2px solid #ff4b3e"></i>Cultural World Heritage</span><span><i class="dot" style="border:2px solid #8ab17d"></i>Natural World Heritage</span><span><i class="dot" style="border:2px solid #4fa3c4"></i>Ramsar wetland</span>'+h.ntypes.map((n,k)=>`<span><i class="dot" style="background:${NC[k]}"></i>${n}</span>`).join('');
+        const c=h.ntypes.map(()=>0);h.nat.forEach(a=>c[a[2]]++);rows('herrows',h.ntypes.map((n,k)=>[n,c[k]]).sort((a,b)=>b[1]-a[1]).slice(0,6));}
+      else{const risk=h.ich.filter(a=>a[3]).length;H.textContent='Living heritage, and how much is at risk';
+        T.textContent=`${fmt(h.ich.length)} items of intangible cultural heritage in the national register: songs, crafts, festivals, healing knowledge and games. ${fmt(risk)} of them, about a third, are recorded as at risk of being lost.`;
+        K.innerHTML='<span><i class="dot" style="background:#ff4b3e"></i>At risk</span><span><i class="dot" style="background:#e9c46a"></i>Widely practised</span>';
+        const c=DOM.map(()=>0);h.ich.forEach(a=>c[a[2]]++);rows('herrows',DOM.map((n,k)=>[n,c[k]]).sort((a,b)=>b[1]-a[1]));}
+    })('sites');
+    done(id);
+  },
+  async landuse(id){
+    const m=await base(id);
+    const d=await load('landuse');
+    const LC=['#f2e06b','#f4a261','#c98b4a','#d4728c','#b9a98a','#1f7a4d','#6fa860','#2aa198','#9cbf7a','#ff4b3e','#4fa3c4','#7f8c8d'];
+    m.addSource('g',{type:'geojson',data:grid(d)});
+    m.addLayer({id:'g',type:'fill',source:'g',paint:{'fill-color':pal(LC),'fill-antialias':false}},'prov');
+    pop(m,'g',p=>`<b>${esc(d.cls[p.c])}</b>`);
+    key('lukey',d.cls,LC);
+    const T=d.n.reduce((a,b)=>a+b,0);
+    rows('lurows',d.cls.map((c,i)=>[c,d.n[i]/T*100]).sort((a,b)=>b[1]-a[1]),1);
+    document.querySelectorAll('#lurows span:last-child').forEach(s=>s.textContent+='%');
+    const F={all:null,farm:['<',['get','c'],5],forest:['all',['>=',['get','c'],5],['<=',['get','c'],8]]};
+    toggle('#lubtn',v=>m.setFilter('g',F[v]))('all');
+    done(id);
+  },
+  async soil(id){
+    const m=await base(id);
+    const [f,p]=await Promise.all([load('soilfer'),load('soilph')]);
+    const S={fer:{d:f,c:['#e76f51','#e9c46a','#2a9d8f','#4a5a5c','#4fa3c4','#7f8c8d'],h:'Topsoil fertility, share of land area'},
+             ph:{d:p,c:['#b5179e','#e76f51','#e9c46a','#8ab17d','#2a9d8f','#4a5a5c','#4fa3c4','#7f8c8d'],h:'Topsoil pH, share of land area'}};
+    for(const k in S){m.addSource(k,{type:'geojson',data:grid(S[k].d)});
+      m.addLayer({id:k,type:'fill',source:k,layout:{visibility:'none'},paint:{'fill-color':pal(S[k].c),'fill-antialias':false}},'prov');
+      pop(m,k,q=>`<b>${esc(S[k].d.cls[q.c])}</b>`);}
+    toggle('#soilbtn',v=>{for(const k in S)m.setLayoutProperty(k,'visibility',k===v?'visible':'none');
+      const d=S[v].d,T=d.n.reduce((a,b)=>a+b,0);key('soilkey',d.cls,S[v].c);
+      document.getElementById('soilh').textContent=S[v].h;
+      rows('soilrows',d.cls.map((c,i)=>[c,d.n[i]/T*100]),1);
+      document.querySelectorAll('#soilrows span:last-child').forEach(s=>s.textContent+='%');})('fer');
+    done(id);
+  },
+  async erosion(id){
+    const m=await base(id);
+    const d=await load('erosion');
+    const EC=['#3d5a4a','#8a9a5b','#e9c46a','#f08a4b','#ff4b3e'];
+    m.addSource('g',{type:'geojson',data:grid(d)});
+    m.addLayer({id:'g',type:'fill',source:'g',paint:{'fill-color':pal(EC),'fill-antialias':false}},'prov');
+    pop(m,'g',p=>`Soil loss: <b>${esc(d.cls[p.c])}</b>`);
+    key('erkey',d.cls,EC);
+    const T=d.n.reduce((a,b)=>a+b,0);
+    rows('errows',d.cls.map((c,i)=>[c,d.n[i]/T*100]),1);
+    document.querySelectorAll('#errows span:last-child').forEach(s=>s.textContent+='%');
+    done(id);
+  },
+  async forest(id){
+    const m=await base(id);
+    const d=await load('forestppl');
+    m.addSource('e',{type:'geojson',data:pts(d.e,()=>({}))});
+    m.addSource('v',{type:'geojson',data:pts(d.v,a=>({p:a[2],h:a[3]}))});
+    m.addLayer({id:'e',type:'circle',source:'e',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.4,10,5.5],'circle-color':'#ff4b3e','circle-opacity':0.8,'circle-stroke-color':'#0d1517','circle-stroke-width':0.4}});
+    m.addLayer({id:'v',type:'circle',source:'v',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['+',1.5,['*',0.09,['sqrt',['get','p']]]],10,['+',3,['*',0.2,['sqrt',['get','p']]]]],'circle-color':'#e9c46a','circle-opacity':0.75,'circle-stroke-color':'#0d1517','circle-stroke-width':0.5}});
+    pop(m,'e',()=>'<b>Encroachment case</b><br>National reserved forest, fiscal 2023');
+    pop(m,'v',p=>`<b>Village inside a protected area</b><br>${fmt(p.p)} people in ${fmt(p.h)} houses`);
+    const pp=d.v.reduce((a,v)=>a+v[2],0);
+    const H=document.getElementById('fph'),T=document.getElementById('fptxt'),K=document.getElementById('fpkey');
+    toggle('#fpbtn',v=>{m.setLayoutProperty('e','visibility',v==='enc'?'visible':'none');m.setLayoutProperty('v','visibility',v==='vil'?'visible':'none');
+      if(v==='enc'){H.textContent='The forest edge, under pressure';
+        T.textContent=`In fiscal 2023 the Royal Forest Department opened ${fmt(d.e.length)} cases of encroachment on national reserved forest. The forest-protection bureaus in Chiang Mai and Tak logged 500 of them between them.`;
+        K.innerHTML='<span><i class="dot" style="background:#ff4b3e"></i>Encroachment case</span>';}
+      else{H.textContent='People living inside protected forests';
+        T.textContent=`${fmt(d.v.length)} villages, home to about ${fmt(Math.round(pp/1000))},000 people, lie inside national parks, wildlife sanctuaries and non-hunting areas. The largest, Ban Khok Noi in Thap Lan National Park, has ${fmt(Math.max(...d.v.map(a=>a[2])))} residents.`;
+        K.innerHTML='<span><i class="dot" style="background:#e9c46a"></i>Village, sized by population</span>';}
+    })('enc');
+    done(id);
+  },
+  async warning(id){
+    const m=await base(id);
+    const d=await load('warning');
+    const WN=['Warning tower','Village broadcast tower','Broadcast tower with weather station','Satellite receiver at an evacuation point','CSC alert unit','Control set'];
+    const WC=['#ff4b3e','#e9c46a','#f4a261','#7fc8d8','#c39bd3','#a9bcba'];
+    m.addSource('d',{type:'geojson',data:pts(d.p,a=>({c:a[2]}))});
+    m.addSource('v',{type:'geojson',data:pts(d.v,()=>({}))});
+    m.addLayer({id:'v',type:'circle',source:'v',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,1.3,10,3.5],'circle-color':'#7fc8d8','circle-opacity':0.6}});
+    m.addLayer({id:'d',type:'circle',source:'d',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.6,10,6],'circle-color':pal(WC),'circle-opacity':0.9,'circle-stroke-color':'#0d1517','circle-stroke-width':0.5}});
+    pop(m,'d',p=>`<b>${esc(WN[p.c])}</b>`);
+    pop(m,'v',()=>'<b>Civil-defence volunteer centre</b>');
+    const K=document.getElementById('wnkey'),Hh=document.getElementById('wnh');
+    toggle('#wnbtn',v=>{m.setLayoutProperty('d','visibility',v==='dev'?'visible':'none');m.setLayoutProperty('v','visibility',v==='vol'?'visible':'none');
+      if(v==='dev'){key('wnkey',WN,WC);Hh.textContent='Devices by type';const c=WN.map(()=>0);d.p.forEach(a=>c[a[2]]++);rows('wnrows',WN.map((n,i)=>[n,c[i]]).sort((a,b)=>b[1]-a[1]));}
+      else{K.innerHTML='<span><i class="dot" style="background:#7fc8d8"></i>Volunteer centre</span>';Hh.textContent='Volunteer centres';rows('wnrows',[['Mapped centres',d.v.length]]);}
+    })('dev');
+    done(id);
+  },
+  async coast(id){
+    const m=await base(id);
+    const d=await load('coast');
+    const CN=['Left to rebalance naturally','Restore stability','Protect from erosion','Repair active erosion'];
+    const CC=['#6cc4ec','#e9c46a','#f08a4b','#ff4b3e'];
+    m.addSource('c',{type:'geojson',data:{type:'FeatureCollection',features:d.map(a=>({type:'Feature',properties:{c:a[4],k:JSON.stringify(a[5])},geometry:{type:'LineString',coordinates:[[a[0],a[1]],[a[2],a[3]]]}})).sort((a,b)=>a.properties.c-b.properties.c)}});
+    m.addLayer({id:'c',type:'line',source:'c',layout:{'line-cap':'round'},paint:{'line-color':pal(CC),'line-width':['interpolate',['linear'],['zoom'],5,['match',['get','c'],0,2.6,3.4],10,['match',['get','c'],0,5,7]]}});
+    pop(m,'c',p=>`<b>Beach system</b><br>`+JSON.parse(p.k).map((v,i)=>v?`${esc(CN[i])}: ${v.toFixed(1)} km`:'').filter(Boolean).join('<br>'));
+    key('cokey',CN,CC);
+    const km=CN.map(()=>0);d.forEach(a=>a[5].forEach((v,i)=>km[i]+=v));rows('corows',CN.map((n,i)=>[n,km[i]]));
+    done(id);
+  },
+  async roads(id){
+    const m=await base(id);
+    const d=await load('roads');
+    m.addSource('b',{type:'geojson',data:pts(d.b,a=>({l:a[2]}))});
+    m.addSource('f',{type:'geojson',data:pts(d.f,a=>({h:a[2],y:a[3]}))});
+    m.addSource('a',{type:'geojson',data:pts(d.a,a=>({d:a[2],i:a[3]}))});
+    m.addLayer({id:'b',type:'circle',source:'b',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['+',0.8,['*',0.05,['sqrt',['get','l']]]],10,['+',2,['*',0.15,['sqrt',['get','l']]]]],'circle-color':'#7fc8d8','circle-opacity':0.7}});
+    m.addLayer({id:'f',type:'circle',source:'f',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.6,10,6],'circle-color':['step',['get','h'],'#8fd3e3',20,'#4fa3c4',50,'#2c6e8f',100,'#c39bd3'],'circle-opacity':0.9,'circle-stroke-color':'#0d1517','circle-stroke-width':0.5}});
+    m.addLayer({id:'a',type:'circle',source:'a',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['+',2,['*',1.2,['get','d']]],10,['+',4,['*',2.5,['get','d']]]],'circle-color':['case',['>',['get','d'],0],'#ff4b3e','#e9c46a'],'circle-opacity':0.8,'circle-stroke-color':'#0d1517','circle-stroke-width':0.5}});
+    pop(m,'b',p=>`<b>Rural road bridge</b><br>${fmt(p.l)} m long`);
+    pop(m,'f',p=>`<b>Road flooded, ${esc(p.y)}</b><br>Up to ${fmt(p.h)} cm of water`);
+    pop(m,'a',p=>`<b>Crash</b><br>${p.d} killed, ${p.i} injured`);
+    const H3=document.getElementById('rdh3'),T=document.getElementById('rdtxt'),K=document.getElementById('rdkey');
+    const dead=d.a.reduce((s,a)=>s+a[2],0),inj=d.a.reduce((s,a)=>s+a[3],0),km=d.b.reduce((s,a)=>s+a[2],0)/1000;
+    toggle('#rdbtn',v=>{['b','f','a'].forEach(l=>m.setLayoutProperty(l,'visibility',l===v?'visible':'none'));
+      if(v==='b'){T.textContent=`The Department of Rural Roads maintains ${fmt(d.b.length)} bridges with a combined length of ${fmt(km)} km. Most are short spans over canals and streams; the longest, at 5.45 km, is the elevated bridge across the Thale Noi wetland in Phatthalung.`;
+        K.innerHTML='<span><i class="dot" style="background:#7fc8d8"></i>Bridge, sized by length</span>';H3.textContent='Bridges by length';
+        const B=[['Under 20 m',0,20],['20–50 m',20,50],['50–100 m',50,100],['100 m and longer',100,1e9]];rows('rdrows',B.map(([k,a,b])=>[k,d.b.filter(x=>x[2]>=a&&x[2]<b).length]));}
+      else if(v==='f'){const deep=d.f.filter(a=>a[2]>=50).length;T.textContent=`Rural road engineers logged ${fmt(d.f.length)} flooded road sections between 2023 and 2025. In ${fmt(deep)} of them the water rose 50 cm or more, deep enough to stall a car.`;
+        K.innerHTML='<span><i class="dot" style="background:#8fd3e3"></i>Under 20 cm</span><span><i class="dot" style="background:#4fa3c4"></i>20–50 cm</span><span><i class="dot" style="background:#2c6e8f"></i>50–100 cm</span><span><i class="dot" style="background:#c39bd3"></i>Over 1 m</span>';H3.textContent='Flood reports by year';
+        const y={};d.f.forEach(a=>y[a[3]]=(y[a[3]]||0)+1);rows('rdrows',Object.entries(y).sort());}
+      else{T.textContent=`In fiscal 2025 the department recorded ${fmt(d.a.length)} crashes on its roads that killed ${fmt(dead)} people and injured ${fmt(inj)}. Investigators blamed speeding for 58% of them and drink-driving for one in ten.`;
+        K.innerHTML='<span><i class="dot" style="background:#ff4b3e"></i>Fatal, sized by deaths</span><span><i class="dot" style="background:#e9c46a"></i>Injuries only</span>';H3.textContent='Main presumed cause';
+        rows('rdrows',[['Speeding',471],['Drink-driving',83],['Sudden cut-in by a person, vehicle or animal',71],['Falling asleep',40],['Unfamiliar route or inexperience',25]]);}
+    })('b');
+    done(id);
+  },
+  async wealth(id){
+    const m=await base(id);
+    const d=await load('rwi');
+    m.addSource('w',{type:'geojson',data:pts(d,a=>({r:a[2]}))});
+    m.addLayer({id:'w',type:'circle',source:'w',paint:{'circle-radius':['interpolate',['exponential',2],['zoom'],4,0.9,6,1.6,12,34],'circle-color':['interpolate',['linear'],['get','r'],-100,'#7a1f3d',-50,'#e76f51',-10,'#e9c46a',30,'#8ab17d',80,'#2a9d8f',150,'#7fc8d8'],'circle-opacity':0.9}},'prov');
+    pop(m,'w',p=>`Relative Wealth Index <b>${(p.r/100).toFixed(2)}</b>`);
+    rows('rwrows',[['Bangkok',103],['Nonthaburi',86],['Phuket',75],['Samut Prakan',72],['Mukdahan',-13],['Loei',-15],['Bueng Kan',-17],['Mae Hong Son',-18],['Tak',-19]].map(([k,v])=>[k,Math.abs(v)]));
+    document.querySelectorAll('#rwrows > div').forEach((r,i)=>{const s=r.querySelector('span:last-child');if(i>=4){s.textContent='−'+s.textContent;r.querySelector('em').style.background='#e76f51'}});
+    done(id);
+  },
+  async hotspots(id){
+    const m=await base(id);
+    const d=await load('firms');
+    const N=d.yr.length,h=0.05;
+    m.addSource('h',{type:'geojson',data:{type:'FeatureCollection',features:d.c.map(a=>{const x=a[0],y=a[1],p={a:a.slice(2).reduce((s,v)=>s+v,0)/N};for(let i=0;i<N;i++)p['y'+i]=a[2+i];return{type:'Feature',properties:p,geometry:{type:'Polygon',coordinates:[[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h],[x-h,y-h]]]}}})}});
+    const col=k=>['case',['<',['get',k],0.5],'rgba(0,0,0,0)',['interpolate',['linear'],['log10',['max',1,['get',k]]],0,'#5e2f2b',0.7,'#c23a2b',1.3,'#ff7b4f',2.3,'#ffe0b0']];
+    m.addLayer({id:'h',type:'fill',source:'h',paint:{'fill-color':col('a'),'fill-antialias':false}},'prov');
+    let key='a';
+    pop(m,'h',p=>key==='a'?`<b>${Number(p.a).toFixed(1)}</b> hotspots a year on average`:`<b>${fmt(p[key])}</b> hotspots in ${d.y0+Number(key.slice(1))}`);
+    const S=document.getElementById('hsyr'),R=S.querySelector('input'),B=S.querySelector('b');
+    const setYr=()=>{key='y'+(R.value-d.y0);B.textContent=R.value;m.setPaintProperty('h','fill-color',col(key))};
+    R.oninput=()=>{try{setYr()}catch(e){B.textContent=R.value}};
+    toggle('#hsbtn',v=>{S.hidden=v!=='yr';if(v==='yr')setYr();else{key='a';m.setPaintProperty('h','fill-color',col('a'))}})('avg');
+    rows('hsrows',d.yr.map((v,i)=>[String(d.y0+i),v]));
+    const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    rows('hsmon',d.mon.map((v,i)=>[MN[i],v]));
+    done(id);
+  },
+  async slides(id){
+    const m=await base(id);
+    const d=await load('slides');
+    const h=d.g/2;
+    m.addSource('s',{type:'geojson',data:{type:'FeatureCollection',features:d.s.map(a=>{const x=a[0],y=a[1];return{type:'Feature',properties:{n:a[2]},geometry:{type:'Polygon',coordinates:[[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h],[x-h,y-h]]]}}})}});
+    m.addSource('p',{type:'geojson',data:pts(d.p,()=>({}))});
+    m.addLayer({id:'s',type:'fill',source:'s',paint:{'fill-color':['step',['get','n'],'#6b5a4c',5,'#bfa36a',20,'#f08a4b',60,'#ff4b3e',150,'#ffd6d1'],'fill-antialias':false}},'prov');
+    m.addLayer({id:'p',type:'circle',source:'p',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,1.6,10,4.5],'circle-color':'#8ab17d','circle-opacity':0.85}});
+    pop(m,'s',p=>`<b>${fmt(p.n)}</b> landslide scars in this 5 km cell`);
+    pop(m,'p',()=>'<b>Temporary landslide safe point</b>');
+    const tot=d.s.reduce((a,b)=>a+b[2],0);
+    const H=document.getElementById('slh'),T=document.getElementById('sltxt'),K=document.getElementById('slkey'),H3=document.getElementById('slh3');
+    toggle('#slbtn',v=>{m.setLayoutProperty('s','visibility',v==='s'?'visible':'none');m.setLayoutProperty('p','visibility',v==='p'?'visible':'none');
+      if(v==='s'){H.textContent='56,000 hillsides that have already slid';
+        T.textContent=`The Department of Mineral Resources has mapped ${fmt(tot)} landslide scars from aerial and satellite imagery. They crowd the steep, deeply weathered hills of the north and the southern ranges. Uttaradit alone holds ${fmt(10479)}, more than any other province.`;
+        K.innerHTML='<span><i style="background:#6b5a4c"></i>1–4</span><span><i style="background:#bfa36a"></i>5–19</span><span><i style="background:#f08a4b"></i>20–59</span><span><i style="background:#ff4b3e"></i>60–149</span><span><i style="background:#ffd6d1"></i>150+ scars per cell</span>';
+        H3.textContent='Scars by province';rows('slrows',[['Uttaradit',10479],['Nakhon Si Thammarat',7996],['Chiang Mai',4247],['Yala',3964],['Phrae',3803],['Tak',3249]]);}
+      else{H.textContent='Where to run when the hill moves';
+        T.textContent=`For villages at risk, the department has marked ${fmt(d.p.length)} temporary safe points: temples, schools and open ground where people can gather when rain gauges warn that a slope may fail.`;
+        K.innerHTML='<span><i class="dot" style="background:#8ab17d"></i>Safe point</span>';H3.textContent='';document.getElementById('slrows').innerHTML='';}
+    })('s');
+    done(id);
+  },
+  async warming(id){
+    const m=await base(id);
+    const d=await load('climate');
+    const st=d.s.filter(a=>a[4]!=null);
+    m.addSource('w',{type:'geojson',data:pts(st,a=>({n:a[2],t:a[4],m:a[5]}))});
+    m.addLayer({id:'w',type:'circle',source:'w',paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,6,9,12],'circle-color':['interpolate',['linear'],['get','t'],0,'#4fa3c4',0.1,'#e9e3d0',0.28,'#f4a261',0.4,'#ff4b3e',0.55,'#7a1f3d'],'circle-stroke-color':'#0d1117','circle-stroke-width':1}});
+    pop(m,'w',p=>`<b>${esc(p.n)}</b><br>${p.t>=0?'+':''}${Number(p.t).toFixed(2)} °C per decade since 1981<br>average ${Number(p.m).toFixed(1)} °C`);
+    const tr=st.map(a=>a[4]).sort((a,b)=>a-b),med=tr[tr.length>>1],up=tr.filter(t=>t>0).length;
+    const best=d.a.reduce((a,b)=>b[1]>a[1]?b:a);
+    document.getElementById('wmtxt').textContent=`Of ${st.length} Thai weather stations with long daily records in NOAA's global archive, ${up} have warmed since 1981. The median station is warming by ${med.toFixed(2)} °C a decade. Warming is fastest in the northern and western valleys, such as Mae Sot and Mae Hong Son, and slowest on the coast, where the sea damps the change. Averaged across stations, ${best[0]} was the warmest year on record, ${best[1].toFixed(2)} °C above the 1981–2010 normal.`;
+    const c=v=>v<-0.3?'#2b6f9e':v<-0.1?'#4fa3c4':v<0.1?'#e9e3d0':v<0.4?'#f4a261':v<0.8?'#ff4b3e':'#7a1f3d';
+    document.getElementById('wmstripes').innerHTML=d.a.map(a=>`<i style="background:${c(a[1])}" title="${a[0]}: ${a[1]>=0?'+':''}${a[1].toFixed(2)} °C"></i>`).join('');
+    document.getElementById('wm0').textContent=d.a[0][0];document.getElementById('wm1').textContent=d.a[d.a.length-1][0];
+    rows('wmrows',st.slice().sort((a,b)=>b[4]-a[4]).slice(0,6).map(a=>[a[2],a[4]]),2);
+    done(id);
+  },
+  async reservoirs(id){
+    const m=await base(id);
+    const d=await load('watertoday');
+    const GC=['#ff4b3e','#f4a261','#8ab17d','#4fa3c4','#c77dff'],GL=['Under 10% of bank','10–30%','30–70%','70–100%','Over the bank'];
+    m.addSource('d',{type:'geojson',data:pts(d.d,a=>({n:a[2],p:a[3],c:a[4],s:a[5]}))});
+    m.addSource('g',{type:'geojson',data:pts(d.g,a=>({c:a[2],p:a[3],b:a[4],v:a[5]}))});
+    m.addLayer({id:'d',type:'circle',source:'d',paint:{'circle-radius':['interpolate',['linear'],['sqrt',['get','c']],0,3,100,26],'circle-color':['interpolate',['linear'],['get','p'],30,'#ff4b3e',50,'#f4a261',70,'#e9c46a',85,'#8ab17d',100,'#4fa3c4'],'circle-opacity':0.85,'circle-stroke-color':'#0d1117','circle-stroke-width':1}});
+    m.addLayer({id:'g',type:'circle',source:'g',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,2.6,10,6],'circle-color':pal(GC),'circle-stroke-color':'#0d1117','circle-stroke-width':0.6}});
+    pop(m,'d',p=>`<b>${esc(p.n)}</b><br>${p.p}% of normal storage<br>${fmt(p.s)} of ${fmt(p.c)} million m³`);
+    pop(m,'g',p=>`<b>${esc(GL[p.c])}</b> (${p.p}%)<br>${esc(p.b)} · ${esc(p.v)}`);
+    const S=d.d.reduce((a,b)=>a+b[5],0),C=d.d.reduce((a,b)=>a+b[4],0);
+    const H=document.getElementById('rvh'),T=document.getElementById('rvtxt'),K=document.getElementById('rvkey'),H3=document.getElementById('rvh3');
+    toggle('#rvbtn',v=>{m.setLayoutProperty('d','visibility',v==='d'?'visible':'none');m.setLayoutProperty('g','visibility',v==='g'?'visible':'none');
+      if(v==='d'){H.textContent='The water bank on one winter day';
+        T.textContent=`On 21 December 2026, at the start of the dry season, Thailand's ${d.d.length} large reservoirs held ${fmt(Math.round(S))} million m³, ${Math.round(S/C*100)}% of their normal capacity. This is the water that must last until the May rains. The north-eastern dams on the Khorat Plateau were the lowest, about half full. Two, Nong Pla Lai in Rayong and Mae Ngud in Chiang Mai, were above normal capacity.`;
+        key('rvkey',['30% full','50%','70%','85%','100%+ · size shows capacity'],['#ff4b3e','#f4a261','#e9c46a','#8ab17d','#4fa3c4']);
+        H3.textContent='Emptiest reservoirs';rows('rvrows',d.d.slice().sort((a,b)=>a[3]-b[3]).slice(0,6).map(a=>[a[2],a[3]]),1);document.querySelectorAll('#rvrows span:last-child').forEach(s=>s.textContent+='%');}
+      else{H.textContent='Rivers at the start of the dry season';
+        const n=GC.map((_,i)=>d.g.filter(a=>a[2]===i).length);
+        T.textContent=`The same morning, ${fmt(d.g.length)} telemetry gauges reported river levels as a share of bank height. ${fmt(n[2])} were at 30–70% of bank height and ${fmt(n[1])} at 10–30%. ${fmt(n[0])} gauges were under 10% of bank height, and only one, on the Tha Chin river in Nakhon Pathom, was over its bank.`;
+        key('rvkey',GL,GC);H3.textContent='Gauges by river level';rows('rvrows',GL.map((l,i)=>[l,n[i]]));}
+    })('d');
+    done(id);
+  },
+  async population(id){
+    const m=await base(id);
+    const d=await load('population');
+    const PC=['#1b2a33','#2f4b4f','#3f7a6b','#8ab17d','#e9c46a','#f4a261','#ff4b3e'];
+    m.addSource('g',{type:'geojson',data:grid(d)});
+    m.addLayer({id:'g',type:'fill',source:'g',paint:{'fill-color':pal(PC),'fill-antialias':false}},'prov');
+    pop(m,'g',p=>`<b>${esc(d.cls[p.c])}</b> people per km²`);
+    key('ppkey',d.cls.map(c=>c+(c.endsWith('+')?' per km²':'')),PC);
+    const T=d.p.reduce((a,b)=>a+b,0),N=d.n.reduce((a,b)=>a+b,0);
+    rows('pprows',d.cls.map((c,i)=>[c+' per km²',d.p[i]/T*100]),1);document.querySelectorAll('#pprows span:last-child').forEach(s=>s.textContent+='%');
+    document.getElementById('pptxt').textContent=`Kontur combines satellite-derived settlement layers with building footprints to place Thailand's ${(T/1e6).toFixed(1)} million people on 400 m hexagons. The pattern is very uneven. ${(d.p[6]/T*100).toFixed(0)}% of people live at more than 5,000 per km², in just ${fmt(d.n[6])} grid cells, ${(d.n[6]/N*100).toFixed(1)}% of the inhabited grid. About half of all Thais live at 50 to 500 per km².`;
+    done(id);
+  },
+  async geology(id){
+    const m=await base(id);
+    const d=await load('geology');
+    const GL=['Quaternary sediments','Tertiary basins','Jurassic–Cretaceous (Khorat red beds)','Triassic','Carboniferous–Permian','Ordovician–Devonian','Cambrian and Precambrian','Granite','Volcanic rocks','Water body'];
+    const GC=['#e9e3d0','#f2e06b','#c96b4a','#9b5de5','#4fa3c4','#5e8f6e','#6b4f3a','#ff7aa2','#3a3a46','#20384a'];
+    const SH=[32.1,0.8,30.2,7.5,12.5,5.3,1.7,6.9,2.5,0.5];
+    m.addSource('g',{type:'geojson',data:d.g});
+    m.addSource('p',{type:'geojson',data:d.p});
+    m.addSource('v',{type:'geojson',data:pts(d.v,a=>({s:a[2]}))});
+    m.addLayer({id:'g',type:'fill',source:'g',paint:{'fill-color':pal(GC),'fill-opacity':0.9}},'prov');
+    m.addLayer({id:'pf',type:'fill',source:'p',layout:{visibility:'none'},paint:{'fill-color':'#e9c46a','fill-opacity':0.18}});
+    m.addLayer({id:'pl',type:'line',source:'p',layout:{visibility:'none'},paint:{'line-color':'#e9c46a','line-width':1.6}});
+    m.addLayer({id:'v',type:'circle',source:'v',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,1.8,10,4.5],'circle-color':['match',['get','s'],1,'#ff7b4f','#8ab17d'],'circle-opacity':0.85}});
+    pop(m,'g',p=>`<b>${esc(GL[p.c])}</b>`);
+    pop(m,'pf',p=>`<b>${esc(p.n)}</b><br>${esc(p.l)}`);
+    pop(m,'v',p=>p.s?'<b>Cave</b>, surveyed by the department':'<b>Cave</b>, listed but not yet surveyed');
+    const sv=d.v.filter(a=>a[2]).length;
+    const H=document.getElementById('geh'),T=document.getElementById('getxt'),H3=document.getElementById('geh3');
+    toggle('#gebtn',v=>{const r=v==='r';m.setLayoutProperty('g','visibility',r?'visible':'none');['pf','pl','v'].forEach(l=>m.setLayoutProperty(l,'visibility',r?'none':'visible'));
+      if(r){H.textContent='Half a billion years under the rice fields';
+        T.textContent='The national 1:250,000 geological map. A third of Thailand is young Quaternary river and coastal sediment, the floor of the Central Plain and the river valleys. Another 30% is the Jurassic–Cretaceous Khorat Group, the red sandstones of the Khorat Plateau, with rock salt and dinosaur fossils. The western and northern ranges are older Palaeozoic limestones and shales with long belts of granite, which carry the tin of the south.';
+        key('gekey',GL,GC);H3.textContent='Share of the land surface';rows('gerows',GL.map((l,i)=>[l,SH[i]]).sort((a,b)=>b[1]-a[1]),1);document.querySelectorAll('#gerows span:last-child').forEach(s=>s.textContent+='%');}
+      else{H.textContent='Caves in the limestone, parks for the rocks';
+        T.textContent=`The department lists ${fmt(d.v.length)} caves and has surveyed ${fmt(sv)} of them. They follow the limestone: the Permian karst of the north, the towers of Krabi and Phang Nga and the hills of Saraburi. Eleven geoparks protect geological heritage. Two, Satun and Khorat, are UNESCO Global Geoparks.`;
+        document.getElementById('gekey').innerHTML='<span><i class="dot" style="background:#ff7b4f"></i>Cave, surveyed</span><span><i class="dot" style="background:#8ab17d"></i>Cave, not yet surveyed</span><span><i style="background:#e9c46a"></i>Geopark</span>';
+        H3.textContent='Geoparks';rows('gerows',d.p.features.map(f=>[f.properties.n+' · '+f.properties.l.replace(' geopark','').replace('UNESCO Global Geopark','UNESCO'),1]));document.querySelectorAll('#gerows em').forEach(e=>e.style.width='0');document.querySelectorAll('#gerows span:last-child').forEach(s=>s.textContent='');}
+    })('r');
+    done(id);
+  },
+  async toxic(id){
+    const m=await base(id);
+    const d=await load('toxic');
+    const EL=['Arsenic','Cadmium','Chromium','Copper','Nickel','Lead','Zinc'];
+    const TC=['#5e7a5a','#e9c46a','#ff4b3e'];
+    const f=d.map(a=>{const p={t:a[2],w:Math.max(...a.slice(3))};EL.forEach((_,i)=>p['e'+i]=a[3+i]);return{type:'Feature',properties:p,geometry:{type:'Point',coordinates:[a[0],a[1]]}}});
+    m.addSource('t',{type:'geojson',data:{type:'FeatureCollection',features:f}});
+    const col=k=>['match',['get',k],2,TC[2],1,TC[1],0,TC[0],'rgba(0,0,0,0)'];
+    m.addLayer({id:'t',type:'circle',source:'t',layout:{'circle-sort-key':['get','e0']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2,10,5.5],'circle-color':col('e0'),'circle-stroke-color':'#0d1117','circle-stroke-width':0.4}});
+    let k='e0';
+    pop(m,'t',p=>`<b>${p.t?'Soil':'Stream sediment'} sample</b><br>`+EL.map((e,i)=>p['e'+i]>0?`${e}: ${p['e'+i]==2?'high risk':'risk'}`:'').filter(Boolean).join('<br>')||'No element at risk');
+    key('txkey',['Below risk level','Risk','High risk'],TC);
+    const T=document.getElementById('txtxt'),H3=document.getElementById('txh3');
+    const PR={0:[['Lamphun',76],['Lampang',60],['Phrae',49],['Suphan Buri',28],['Chiang Mai',22],['Chiang Rai',17]]};
+    toggle('#txbtn',v=>{const i=+v;k=i===9?'w':'e'+i;
+      m.setPaintProperty('t','circle-color',col(k));m.setFilter('t',['>=',['get',k],0]);m.setLayoutProperty('t','circle-sort-key',['get',k]);
+      const n=[0,1,2].map(c=>d.filter(a=>(i===9?Math.max(...a.slice(3)):a[3+i])===c).length),N=n[0]+n[1]+n[2];
+      const name=i===9?'at least one of the seven metals':EL[i].toLowerCase();
+      T.textContent=`The Department of Mineral Resources sampled stream sediments and soils in 13 provinces, mostly in the north, to find where rocks release toxic elements naturally. Of ${fmt(N)} graded samples, ${fmt(n[2])} are at high risk and ${fmt(n[1])} at risk for ${name}. `+(i===0?'Arsenic is the most common problem, with the most high-risk samples in Lamphun, Lampang and Phrae.':'Only 13 provinces were surveyed, so blank areas are unsampled, not clean.');
+      if(PR[i]){H3.textContent='High-risk arsenic samples by province';rows('txrows',PR[i]);}
+      else{H3.textContent='Samples by risk class';rows('txrows',[['Below risk level',n[0]],['Risk',n[1]],['High risk',n[2]]]);}
+    })('0');
+    done(id);
+  },
+  async suscept(id){
+    const Q=[[99.894167, 18.383316], [101.192005, 18.383316], [101.192005, 17.138467], [99.894167, 17.138467]],m=await base(id,{bounds:[Q[3],Q[1]]});
+    const L=['Very low','Low','Moderate','High','Very high'],K=['#2f4b4f','#5e8f6e','#e9c46a','#f08a4b','#e0322b'];
+    raster(m,'r','sat_ls',Q,L,K,'susceptibility');
+    const d=await load('utscars');
+    m.addSource('s',{type:'geojson',data:pts(d,()=>({}))});
+    m.addLayer({id:'s',type:'circle',source:'s',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,0.9,12,3.5],'circle-color':'#ffffff','circle-opacity':0.75}});
+    key('sukey',L.map((l,i)=>l+[' (50% of area)',' (25%)',' (15%)',' (5%)',' (5%)'][i]),K);
+    rows('surows',[['Under 5°',0.03],['5–10°',0.28],['10–15°',0.6],['15–20°',1.01],['20–25°',2.03],['25–30°',4.93],['30–35°',10.69],['Over 35°',11.69]],2);
+    toggle('#subtn',v=>m.setLayoutProperty('s','visibility',v==='s'?'visible':'none'))('m');
+    done(id);
+  },
+  async severity(id){
+    const Q=[[98.2, 18.95], [98.999872, 18.95], [98.999872, 18.050259], [98.2, 18.050259]],m=await base(id,{bounds:[Q[3],Q[1]]});
+    const L=['Unburned or no change','Low','Moderate-low','Moderate-high','High'],K=['#24473a','#c9b458','#f08a4b','#e0322b','#8f1fb0'];
+    raster(m,'r','sat_burn',Q,L,K,'severity');
+    const d=await load('burnhs');
+    m.addSource('h',{type:'geojson',data:pts(d,()=>({}))});
+    m.addLayer({id:'h',type:'circle',source:'h',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,1.6,12,4.5],'circle-color':'#ffffff','circle-opacity':0.85}});
+    key('svkey',L,K);
+    rows('svrows',[['Under 190 m',31.3],['190–375 m',26.9],['375 m–1 km',16.0],['1–2 km',6.8],['Over 2 km',3.8]],1);
+    document.querySelectorAll('#svrows span:last-child').forEach(e=>e.textContent+='%');
+    toggle('#svbtn',v=>m.setLayoutProperty('h','visibility',v==='h'?'visible':'none'))('m');
+    done(id);
+  },
+  async heat(id){
+    const Q=[[100.25, 14.12], [100.949729, 14.12], [100.949729, 13.480089], [100.25, 13.480089]],m=await base(id,{bounds:[Q[3],Q[1]]});
+    const TK=['#1c3f6e','#24619a','#3a86b7','#6aaed0','#a5d0d8','#dfe6c8','#f6dc8c','#f9bd5b','#f59338','#e96526','#d23b22','#a81c23','#7a0c2b','#4b0626'];
+    const TL=TK.map((_,i)=>i===0?'Under 30 °C':i===13?'Over 42 °C':`${29+i}–${30+i} °C`);
+    const VK=['#7d6b5d','#a08c6f','#c2b280','#c9cf8a','#9dbf6b','#6aa84f','#38853f','#125c2c'],VL=['Under 0.1','0.1–0.2','0.2–0.3','0.3–0.4','0.4–0.5','0.5–0.6','0.6–0.7','Over 0.7'];
+    let mode='t';
+    raster(m,'t','sat_lst',Q,TL,TK,'at the surface',()=>mode==='t');
+    raster(m,'v','sat_ndvi',Q,VL,VK,'NDVI',()=>mode==='v');
+    rows('htrows',[['Under 430 a hexagon',32.53],['430–1,100',33.64],['1,100–2,400',35.6],['2,400–4,800',37.49],['4,800–11,000',38.25],['Over 11,000',38.08]],1);
+    document.querySelectorAll('#htrows em').forEach((e,i)=>e.style.width=([32.53,33.64,35.6,37.49,38.25,38.08][i]-30)/8.5*100+'%');
+    toggle('#htbtn',v=>{mode=v;m.setLayoutProperty('t','visibility',v==='t'?'visible':'none');m.setLayoutProperty('v','visibility',v==='v'?'visible':'none');
+      const ix=[0,2,4,6,8,10,12,13];if(v==='t')key('htkey',ix.map(i=>TL[i]),ix.map(i=>TK[i]));else key('htkey',VL,VK)})('t');
+    done(id);
+  },
+  async flood22(id){
+    const Q=[[99.95, 15.5], [100.849945, 15.5], [100.849945, 14.000222], [99.95, 14.000222]],m=await base(id,{bounds:[Q[3],Q[1]]});
+    const L=['Water all year','Flooded on 11 October 2022'],K=['#2c6e8f','#5fd3f3'];
+    raster(m,'r','sat_flood',Q,L,K,'');
+    key('flkey',L,K);
+    rows('flrows',[['Don Phut',72.5],['Phak Hai',58.1],['Sena',54.7],['Bang Sai',54.2],['Bang Pla Ma',47.5],['Maha Rat',33.1]],1);
+    done(id);
+  },
+  async quakes(id){
+    const m=await base(id,{bounds:[[89.5,1.5],[110.5,25.5]]});
+    const q=await load('quakes');
+    m.addSource('q',{type:'geojson',data:pts(q,a=>({m:a[2],d:a[3],y:a[4]}))});
+    m.addLayer({id:'q',type:'circle',source:'q',layout:{'circle-sort-key':['get','m']},paint:{'circle-radius':['interpolate',['exponential',1.8],['get','m'],4.5,1.6,6,4.5,7,9,9,22],
+      'circle-color':['interpolate',['linear'],['get','d'],0,'#ffe0b0',35,'#ff7b4f',70,'#c23a2b',300,'#5e2f2b'],'circle-opacity':0.8,'circle-stroke-color':'#0d1517','circle-stroke-width':0.4}});
+    pop(m,'q',p=>`<b>M${esc(Number(p.m).toFixed(1))}</b> · ${esc(p.y)}<br>${esc(p.d)} km deep`);
+    const B=[['4.5–4.9',4.5,5],['5.0–5.9',5,6],['6.0–6.9',6,7],['7.0 and above',7,10]];
+    rows('qrows',B.map(([k,a,b])=>[k,q.filter(x=>x[2]>=a&&x[2]<b).length]));
+    toggle('#qbtn',v=>m.setFilter('q',v==='m6'?['>=',['get','m'],6]:null))('all');
+    done(id);
+  },
+  async firesup(id){
+    const m=await base(id,{bounds:[[97.3,12.0],[105.7,20.5]]});
+    const f=await load('firesup');
+    const C=['#a9bcba','#e9c46a','#f4a261','#ff4b3e','#c39bd3','#8ab17d','#ff8fa3','#7fc8d8','#56686a'];
+    m.addSource('f',{type:'geojson',data:pts(f.p,a=>({a:a[2],y:a[3],c:a[4]}))});
+    m.addLayer({id:'f',type:'circle',source:'f',paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['interpolate',['linear'],['sqrt',['get','a']],0,1,10,2.5,50,7],10,['interpolate',['linear'],['sqrt',['get','a']],0,3,10,7,50,18]],
+      'circle-color':['match',['get','c'],...C.slice(0,-1).flatMap((c,i)=>[i,c]),C[8]],'circle-opacity':0.75}});
+    pop(m,'f',p=>`<b>${esc(f.cause[p.c])}</b><br>${fmt(p.a)} rai burned · fiscal ${esc(p.y)}`);
+    document.getElementById('fskey').innerHTML=f.cause.map((n,i)=>`<span><i class="dot" style="background:${C[i]}"></i>${n}</span>`).join('');
+    const c=f.cause.map(()=>0);f.p.forEach(a=>c[a[4]]++);
+    rows('fsrows',f.cause.map((n,i)=>[n,c[i]]).sort((a,b)=>b[1]-a[1]).slice(0,6));
+    const y={};f.p.forEach(a=>y[a[3]]=(y[a[3]]||0)+1);
+    rows('fsyrs',Object.entries(y).sort().map(([k,v])=>['FY'+k,v]));
+    done(id);
+  },
+  async storms(id){
+    const m=await base(id,{bounds:[[92,3],[118,25]]});
+    const s=await load('storms');
+    m.addSource('s',{type:'geojson',data:{type:'FeatureCollection',features:s.filter(t=>t.c.length>1).map(t=>({type:'Feature',properties:{n:t.n,y:t.y,w:t.w,h:t.h},geometry:{type:'LineString',coordinates:t.c}}))}});
+    m.addLayer({id:'s',type:'line',source:'s',layout:{'line-cap':'round','line-join':'round','line-sort-key':['get','w']},paint:{'line-color':['step',['get','w'],'#7fc8d8',34,'#e9c46a',64,'#ff4b3e'],
+      'line-width':['interpolate',['linear'],['zoom'],4,['step',['get','w'],0.5,34,0.8,64,1.1],9,['step',['get','w'],1.2,34,2,64,3]],'line-opacity':['step',['get','w'],0.5,64,0.32]}});
+    pop(m,'s',p=>`<b>${esc(p.n||'Unnamed')}</b> ${esc(p.y)}<br>Peak wind in this frame ${esc(p.w)} kt${p.h?'<br>Crossed Thailand':''}`);
+    const hit=s.filter(t=>t.h);
+    const T=document.getElementById('sttxt');
+    toggle('#stbtn',v=>{
+      m.setFilter('s',v==='hit'?['==',['get','h'],1]:null);
+      T.textContent=v==='hit'
+        ?`${hit.length} storms whose centre crossed Thai territory since 1951. Most arrive from the east over Vietnam and Laos and are depressions by the time they get here. The deadliest came straight across the gulf: Tropical Storm Harriet in 1962 and Typhoon Gay, which hit Chumphon in 1989.`
+        :`Tracks of the ${fmt(s.length)} tropical storms and depressions that passed through this frame from 1951 to 2025. The busy lane is the South China Sea, where typhoons from the Pacific aim for Vietnam and southern China. Colour shows the strongest wind reported while the storm was inside the frame.`;
+    })('all');
+    const d={};hit.forEach(t=>{const k=Math.floor(t.y/10)*10+'s';d[k]=(d[k]||0)+1});
+    rows('strows',Object.entries(d).sort());
+    done(id);
+  },
+  async repeat(id){
+    const m=await base(id);
+    const d=await load('repeat');
+    m.addSource('d',{type:'geojson',data:d});
+    m.addLayer({id:'d',type:'fill',source:'d',paint:{'fill-opacity':0.92}},'prov');
+    m.addLayer({id:'dl',type:'line',source:'d',minzoom:7,paint:{'line-color':'#0d1517','line-width':0.4}});
+    const H=document.getElementById('rph'),T=document.getElementById('rptxt'),R=document.getElementById('rpramp'),X=document.getElementById('rpmax');
+    const P=d.features.map(f=>f.properties);
+    let mode='f';
+    pop(m,'d',p=>mode==='f'?`<b>${esc(p.d)}</b>, ${esc(p.p)}<br>Flooded 8–10 of 10 years: ${esc(p.f8)}% of area<br>4–7 years: ${esc(p.f4)}% · 1–3 years: ${esc(p.f1)}%`
+      :`<b>${esc(p.d)}</b>, ${esc(p.p)}<br>Drought 6+ of 10 years: ${esc(p.d6)}% of area<br>4–5 years: ${esc(p.d4)}% · 1–3 years: ${esc(p.d1)}%`);
+    toggle('#rpbtn',v=>{
+      mode=v;
+      if(v==='f'){
+        m.setPaintProperty('d','fill-color',['interpolate',['linear'],['+',['get','f8'],['get','f4']],0,'#1d2b2e',0.5,'#1d3b40',5,'#2c6e8f',15,'#4fa3c4',30,'#8fd3e3',50,'#e0f5f9']);
+        R.style.background='linear-gradient(90deg,#1d3b40,#2c6e8f 10%,#4fa3c4 30%,#8fd3e3 60%,#e0f5f9)';X.textContent='50%+';
+        H.textContent='Where the floods keep coming back';
+        T.textContent='Share of each district that satellite maps showed under water in at least 4 of the last 10 years. Nationally that is 5.6 million rai, 0.9 million of it flooded in 8 years or more. The worst districts are on the low Chao Phraya plain around Ayutthaya, Pathum Thani and Suphan Buri, with the Yom flats at Kong Krailat in Sukhothai close behind.';
+        rows('rprows',P.map(p=>[p.d+', '+p.p,p.f8+p.f4]).sort((a,b)=>b[1]-a[1]).slice(0,6),0);
+      }else{
+        m.setPaintProperty('d','fill-color',['interpolate',['linear'],['+',['get','d6'],['get','d4']],0,'#1d2b2e',1,'#3a3426',10,'#8a6a2e',30,'#e9c46a',50,'#f08a4b',80,'#ff4b3e']);
+        R.style.background='linear-gradient(90deg,#3a3426,#8a6a2e 12%,#e9c46a 37%,#f08a4b 62%,#ff4b3e)';X.textContent='80%+';
+        H.textContent='And where the rain keeps failing';
+        T.textContent='Share of each district hit by drought in at least 4 of the last 10 years, as of the 2024 update: 43 million rai nationally, 33 million of it in 6 years or more. The driest belt is not the northeast but the western edge of the central plain, in the rain shadow of the Tenasserim hills: Lop Buri, Nakhon Sawan, Chai Nat and Uthai Thani.';
+        rows('rprows',P.map(p=>[p.d+', '+p.p,p.d6+p.d4]).sort((a,b)=>b[1]-a[1]).slice(0,6),0);
+      }
+      document.querySelectorAll('#rprows span:last-child').forEach(s=>s.textContent+='%');
+    })('f');
+    done(id);
+  },
+  async ponds(id){
+    const m=await base(id);
+    const p=await load('ponds');
+    const h=0.05;
+    m.addSource('p',{type:'geojson',data:{type:'FeatureCollection',features:p.c.map(a=>{const x=a[0],y=a[1];return{type:'Feature',properties:{n:a[2]},geometry:{type:'Polygon',coordinates:[[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h],[x-h,y-h]]]}}})}});
+    const mx=Math.max(...p.c.map(a=>a[2]));
+    m.addLayer({id:'p',type:'fill',source:'p',paint:{'fill-color':['interpolate',['linear'],['sqrt',['get','n']],1,'#1d3b40',5,'#2a9d8f',12,'#7fc8d8',Math.sqrt(mx),'#e0f5f9'],'fill-opacity':0.9,'fill-antialias':false}},'prov');
+    pop(m,'p',q=>`<b>${fmt(q.n)}</b> farm ponds in this 0.1° square`);
+    document.getElementById('pdmax').textContent=fmt(mx);
+    rows('pdrows',p.y.map(([y,n])=>[String(y),n]));
+    done(id);
+  },
+  async tide(id){
+    const m=await base(id,{bounds:[[97.5,5.8],[103.2,14.2]]});
+    const st=await load('tide');
+    st.forEach(s=>s.r=s.s.reduce((a,b)=>a+b[3],0)/s.s.length);
+    m.addSource('t',{type:'geojson',data:{type:'FeatureCollection',features:st.map((s,i)=>({type:'Feature',properties:{i,n:s.n,r:Math.round(s.r*100)/100,sea:s.sea},geometry:{type:'Point',coordinates:[s.x,s.y]}}))}});
+    m.addLayer({id:'t',type:'circle',source:'t',paint:{'circle-radius':['interpolate',['linear'],['get','r'],1,7,4.5,20],'circle-color':['match',['get','sea'],'Andaman Sea','#7fc8d8','#e9c46a'],'circle-opacity':0.85,'circle-stroke-color':'#0d1517','circle-stroke-width':1}});
+    rows('tdrows',st.map(s=>[s.n,s.r]).sort((a,b)=>b[1]-a[1]),1);
+    document.querySelectorAll('#tdrows span:last-child').forEach(s=>s.textContent+=' m');
+    const svg=document.getElementById('tdchart'),H=document.getElementById('tdh'),A=document.getElementById('tdaxis');
+    const draw=i=>{const s=st[i],v=s.s.map(x=>x[2]),lo=Math.min(...v),hi=Math.max(...v),t0=s.s[0][0]*12+s.s[0][1],t1=s.s[s.s.length-1][0]*12+s.s[s.s.length-1][1];
+      const X=x=>(x[0]*12+x[1]-t0)/(t1-t0||1)*392+4,Y=x=>116-(x[2]-lo)/(hi-lo||1)*108;
+      svg.innerHTML=`<polyline fill="none" stroke="${s.sea==='Andaman Sea'?'#7fc8d8':'#e9c46a'}" stroke-width="2" points="${s.s.map(x=>X(x).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}"/>`;
+      H.textContent=`Monthly mean water level, ${s.n}`;
+      A.innerHTML=`<span>${s.s[0][0]}</span><span>${lo.toFixed(2)} to ${hi.toFixed(2)} m on the gauge datum</span><span>${s.s[s.s.length-1][0]}</span>`;};
+    m.on('click','t',e=>{const p=e.features[0].properties;draw(p.i);new maplibregl.Popup({closeButton:false}).setLngLat(e.lngLat).setHTML(`<b>${esc(p.n)}</b><br>${esc(p.sea)} · monthly range ${esc(p.r)} m`).addTo(m)});
+    m.on('mouseenter','t',()=>m.getCanvas().style.cursor='pointer');m.on('mouseleave','t',()=>m.getCanvas().style.cursor='');
+    draw(st.findIndex(s=>s.n==='Ranong'));
+    done(id);
+  },
+  async highland(id){
+    const m=await base(id,{bounds:[[97.3,11.5],[102.5,20.5]]});
+    const d=await load('highland');
+    const N=['None on the list','Up to 50%','50–60%','60–70%','Over 70%'],C=['#56686a','#e9c46a','#f4a261','#f08a4b','#ff4b3e'];
+    m.addSource('h',{type:'geojson',data:pts(d,a=>({t:a[2],p:a[3],q:a[4]}))});
+    m.addLayer({id:'h',type:'circle',source:'h',layout:{'circle-sort-key':['get','t']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['interpolate',['linear'],['sqrt',['get','p']],0,1,40,4],10,['interpolate',['linear'],['sqrt',['get','p']],0,2.5,40,11]],
+      'circle-color':['match',['get','t'],0,C[0],1,C[1],2,C[2],3,C[3],C[4]],'circle-opacity':0.85}});
+    pop(m,'h',p=>`<b>${esc(N[p.t])}</b> of residents on the poverty list<br>${fmt(p.p)} people${p.q?' · '+fmt(p.q)+' on the list':''}`);
+    const used=[0,1,3,4];
+    document.getElementById('hlkey').innerHTML=used.map(i=>`<span><i class="dot" style="background:${C[i]}"></i>${N[i]}</span>`).join('');
+    const c=N.map(()=>0);d.forEach(a=>c[a[2]]++);
+    rows('hlrows',used.map(i=>[N[i],c[i]]));
+    done(id);
+  },
+  async power(id){
+    const m=await base(id);
+    const d=await load('power');
+    const FC=['#7fc8d8','#56686a','#4d86e6','#e9c46a','#8ab17d','#c39bd3','#f4a261','#ff8fa3','#a9bcba'];
+    const AN=['Large airport','Medium airport','Small airport or airstrip'],AC=['#ff4b3e','#e9c46a','#a9bcba'];
+    m.addSource('p',{type:'geojson',data:pts(d.p,a=>({f:a[2],mw:a[3],n:a[4]}))});
+    m.addSource('a',{type:'geojson',data:pts(d.a,a=>({t:a[2],n:a[3],c:a[4],s:a[5]}))});
+    m.addLayer({id:'p',type:'circle',source:'p',layout:{'circle-sort-key':['-',0,['get','mw']]},paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,['interpolate',['linear'],['sqrt',['get','mw']],0,2,70,22],10,['interpolate',['linear'],['sqrt',['get','mw']],0,4,70,44]],
+      'circle-color':['match',['get','f'],...FC.slice(0,-1).flatMap((c,i)=>[i,c]),FC[8]],'circle-opacity':0.8,'circle-stroke-color':'#0d1517','circle-stroke-width':0.8}});
+    m.addLayer({id:'a',type:'circle',source:'a',layout:{visibility:'none'},paint:{'circle-radius':['match',['get','t'],0,8,1,5.5,3.5],'circle-color':['match',['get','t'],0,AC[0],1,AC[1],AC[2]],'circle-stroke-color':['case',['==',['get','s'],1],'#eef3f1','#0d1517'],'circle-stroke-width':1.2,'circle-opacity':0.9}});
+    pop(m,'p',p=>`<b>${esc(p.n)}</b><br>${esc(d.fuel[p.f])} · ${fmt(p.mw)} MW`);
+    pop(m,'a',p=>`<b>${esc(p.n)}</b>${p.c?' ('+esc(p.c)+')':''}<br>${esc(AN[p.t])}${p.s?' · scheduled flights':''}`);
+    const H=document.getElementById('pwh'),T=document.getElementById('pwtxt'),K=document.getElementById('pwkey');
+    toggle('#pwbtn',v=>{
+      const a=v==='a';m.setLayoutProperty('p','visibility',a?'none':'visible');m.setLayoutProperty('a','visibility',a?'visible':'none');
+      if(!a){const cap=d.fuel.map(()=>0);d.p.forEach(x=>cap[x[2]]+=x[3]);const tot=cap.reduce((x,y)=>x+y,0);
+        H.textContent='Where the power comes from';
+        T.textContent=`${d.p.length} power plants listed for Thailand in the Global Power Plant Database, ${fmt(tot/1000)} GW in all. Gas carries the grid: ${Math.round(cap[0]/tot*100)}% of capacity, in big plants across the central plain and the eastern seaboard. ${d.p.filter(x=>x[2]===3).length} small solar farms add ${(cap[3]/1000).toFixed(1)} GW. Circle size follows capacity.`;
+        K.innerHTML=d.fuel.filter((_,i)=>cap[i]>0).map(n=>`<span><i class="dot" style="background:${FC[d.fuel.indexOf(n)]}"></i>${n}</span>`).join('');
+        rows('pwrows',d.fuel.map((n,i)=>[n+' (MW)',cap[i]]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]));}
+      else{const sc=d.a.filter(x=>x[5]).length;H.textContent=`${d.a.length} airports and airstrips`;
+        T.textContent=`Every airport and airstrip in OurAirports, an open, volunteer-kept database. ${sc} have scheduled passenger flights (white ring); the rest are military fields, flying schools and private strips.`;
+        K.innerHTML=AN.map((n,i)=>`<span><i class="dot" style="background:${AC[i]}"></i>${n}</span>`).join('')+'<span><i class="dot" style="border:2px solid #eef3f1"></i>Scheduled flights</span>';
+        const c=[0,0,0];d.a.forEach(x=>c[x[2]]++);rows('pwrows',AN.map((n,i)=>[n,c[i]]));}
+    })('p');
+    done(id);
+  },
+};
+
+// Browsers keep about 16 WebGL contexts, so only the maps near the viewport stay alive.
+const MAXLIVE=8,seen=new Map(),busy=new Set(),near=new Set();
+function evict(){
+  if(live.size<=MAXLIVE)return;
+  const cand=[...live.keys()].filter(k=>!near.has(k)&&!busy.has(k)).sort((a,b)=>(seen.get(a)||0)-(seen.get(b)||0));
+  while(live.size>MAXLIVE&&cand.length){const k=cand.shift();live.get(k).remove();live.delete(k);
+    const el=document.getElementById(k);el.innerHTML='<div class="wait">Loading map…</div>';}
+}
+function build(el){
+  const id=el.id;if(live.has(id)||busy.has(id))return;busy.add(id);
+  builders[el.dataset.map](id).catch(()=>{const w=document.querySelector('#'+id+' .wait');if(w)w.textContent='The map could not load.'}).finally(()=>{busy.delete(id);evict()});
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const id=e.target.id;
+  if(e.isIntersecting){near.add(id);seen.set(id,performance.now());build(e.target)}else near.delete(id);
+}),{rootMargin:'400px'});
+document.querySelectorAll('#basebtn button').forEach(b=>b.onclick=()=>setBase(b.dataset.v));setBase(baseName);
+if(window.maplibregl)document.querySelectorAll('[data-map]').forEach(el=>io.observe(el));
+else document.querySelectorAll('.wait').forEach(w=>w.textContent='The map library could not load.');
+}
+</script>
+</body>
+</html>
